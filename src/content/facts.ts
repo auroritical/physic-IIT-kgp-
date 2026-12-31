@@ -18,12 +18,8 @@ export const programmes: Programme[] = [
   { slug: "phd", name: "Ph.D. in Physics", level: "graduate", duration: "Set by institute rules", admission: "The institute's Ph.D. admission process", summary: "Doctoral research supervised by the department's faculty." },
 ];
 
-// Source: https://www.iitkgp.ac.in/department/PH (selection from the published list)
-export const researchAreas = [
-  "Astrophysics and Cosmology", "Atomic and Molecular Physics", "Biophysics", "Condensed Matter Physics",
-  "Mathematical Physics", "Nonlinear Dynamics and Hydrodynamics", "Nuclear and High-Energy Physics",
-  "Optics and Photonics", "Quantum Information", "Statistical Physics",
-];
+// Source: https://www.iitkgp.ac.in/department/PH and the faculty profiles; grouping to be confirmed by the department
+export { facultyAreas as researchAreas } from "./faculty";
 
 // Source: https://physociitkgp.org/
 export const physocSocial = [

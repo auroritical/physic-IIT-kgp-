@@ -24,7 +24,8 @@ Open http://localhost:3000.
 | --- | --- |
 | Address, programmes, admission routes, research areas | `src/content/facts.ts` |
 | Course tables | `src/content/curriculum.ts` |
-| Faculty, students, staff, scholars | `src/content/people.ts` |
+| Faculty profiles | `src/content/faculty.ts` |
+| Students, staff, scholars | `src/content/people.ts` |
 | Labs, awards, papers, news, openings | `src/content/records.ts` |
 | Page text and menus | `src/content/site.ts` |
 | Academic advisors, activities, student voices | `src/components/ui.tsx` |

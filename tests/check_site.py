@@ -42,7 +42,11 @@ with sync_playwright() as p:
     g.fill("#search-desktop", "quantum mechanics"); g.keyboard.press("Enter"); g.wait_for_url("**/search/**")
     g.wait_for_selector(".link-list a"); assert g.locator(".link-list a", has_text="Courses").count() >= 1
     go("/people/faculty/"); total = n(".cards li"); g.get_by_label("Designation").select_option("Professor"); assert 0 < n(".cards li") < total
+    g.get_by_label("Research area").select_option("Optics and Photonics"); assert n(".cards li") > 1
     g.get_by_label("Search faculty").fill("zzz"); assert n(".cards li") == 0; print("faculty", total)
+    go("/people/faculty/"); assert n(".cards img") == 0; g.screenshot(path=f"{OUT}/faculty-full.png", clip={"x":0,"y":0,"width":1366,"height":1900}, full_page=True)
+    go("/people/faculty/vishwanath-shukla/"); assert n(".content img") == 0; g.screenshot(path=f"{OUT}/profile-full.png", full_page=True)
+    go("/research/areas/"); assert g.locator(".area .tba").count() == 0; g.screenshot(path=f"{OUT}/areas.png", full_page=True)
     go("/people/scholars/"); assert n("tbody tr") == 20
     g.get_by_role("button", name="Page 3").click(); assert n("tbody tr") == 5; assert g.get_by_role("button", name="Next", exact=True).is_disabled()
     g.get_by_label("Search scholars").fill("45"); assert n("tbody tr") == 1

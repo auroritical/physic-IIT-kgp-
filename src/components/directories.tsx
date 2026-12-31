@@ -30,13 +30,13 @@ function usePages<T>(rows: T[], size: number) {
 
 export function FacultyDirectory({ people }: { people: Faculty[] }) {
   const [q, setQ] = useState(""), [rank, setRank] = useState(""), [area, setArea] = useState("");
-  const ranks = [...new Set(people.flatMap((x) => x.designation ?? []))].sort(), areas = [...new Set(people.flatMap((x) => x.interests))].sort();
-  const rows = people.filter((x) => has(`${x.name} ${x.designation ?? ""} ${x.position ?? ""} ${x.interests.join(" ")}`, q) && (!rank || x.designation === rank) && (!area || x.interests.includes(area)));
+  const ranks = [...new Set(people.map((x) => x.designation))].sort(), areas = [...new Set(people.flatMap((x) => x.areas))].sort();
+  const rows = people.filter((x) => has(`${x.name} ${x.designation} ${x.position ?? ""} ${x.areas.join(" ")} ${x.interests.join(" ")}`, q) && (!rank || x.designation === rank) && (!area || x.areas.includes(area)));
   return <><div className="filters"><Text label="Search faculty" value={q} onChange={setQ} /><Select label="Designation" value={rank} options={ranks} onChange={setRank} /><Select label="Research area" value={area} options={areas} onChange={setArea} /></div>
     <Count n={rows.length} one="faculty member" many="faculty members" />
     <ul className="cards">{rows.map((x) => <li key={x.slug}><ImagePlaceholder label={x.name} className="portrait" /><h2><Link href={`/people/faculty/${x.slug}`}>{x.name}</Link></h2>
-      {x.position && <p><strong>{x.position}</strong></p>}<p>{x.designation ?? "Designation to be added"}</p>{x.interests.length > 0 && <p className="note">{x.interests.join(", ")}</p>}
-      {x.email && <p><a href={`mailto:${x.email}`}>{x.email}</a></p>}<p><a href={x.official}>Official page</a></p></li>)}</ul></>;
+      {x.position && <p><strong>{x.position}</strong></p>}<p>{x.designation}</p>{x.areas.length > 0 && <p className="note">{x.areas.join(", ")}</p>}
+      <p><a href={`mailto:${x.email}`}>{x.email}</a></p></li>)}</ul></>;
 }
 
 export function ScholarDirectory({ people }: { people: { name: string; email: string; area: string; supervisor: string }[] }) {
