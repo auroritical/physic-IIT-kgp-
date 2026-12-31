@@ -1,36 +1,31 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Department of Physics, IIT Kharagpur: website proposal
 
-## Getting Started
+A proposed design. It is not the department's official website, and it says so on every page until `NEXT_PUBLIC_SITE_APPROVED=true`.
 
-First, run the development server:
+## Run it
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+Needs Node.js 22.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+    npm install
+    cp .env.example .env.local
+    npm run dev
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Open http://localhost:3000.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Where things are
 
-## Learn More
+- `src/content/facts.ts`: contact details, programmes and research areas, each with its source
+- `src/content/site.ts`: every page, its place in the menu and its content
+- `src/components`: header, footer and shared page parts
+- `src/app`: homepage, inner pages, search, sitemap
+- `tests/check_site.py`: checks every link, page width, menu and search against `npx next start -p 3111`
 
-To learn more about Next.js, take a look at the following resources:
+## Progress
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- [x] Stage 1: design system, header, footer, homepage
+- [ ] Stages 2 and 3: every page exists with its navigation; directories, courses, filters, pagination and forms are still to build
+- [ ] Stage 4: Postgres database, accounts with authenticator-app codes, five admin roles, uploads, audit log
+- [ ] Stage 5: department Google Calendar, donation route (needs institute approval)
+- [ ] Stage 6: security, permission and performance testing; deployment
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Unverified details are shown as "Information awaited from the department". Do not replace them with guesses.
