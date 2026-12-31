@@ -3,7 +3,7 @@ import { calendarId, usingPhysocCalendar } from "@/lib/config";
 import { physocSocial } from "@/content/facts";
 import { bs, msc, mtech, type Curriculum } from "@/content/curriculum";
 import { contact, programmes, researchAreas } from "@/content/facts";
-import { faculty, officeStaff, type Person, pgProgrammes, pgStudents, physocTeam, postdocs, scholars, studentVoices, technicalStaff, ugBatches, ugStudents } from "@/content/people";
+import { faculty, officeStaff, type Person, pgProgrammes, pgStudents, physocTeam, postdocs, scholars, studentVoices, technicalStaff, ugAdvisors, ugBatches, ugStudents } from "@/content/people";
 import { awards, labs, news, newsCategories, postdocOpenings, papers, pgLabs, ugLabs } from "@/content/records";
 import type { Block, Resolved, Widget } from "@/content/site";
 import DonationForm from "./DonationForm";
@@ -55,7 +55,7 @@ function WidgetView({ w, current }: { w: Widget; current: Resolved }) {
     case "scholars": return <><Sample /><ScholarDirectory people={scholars} /></>;
     case "ug-students": return <><Sample /><StudentDirectory people={ugStudents} groups={ugBatches} label="Batch" /></>;
     case "pg-students": return <><Sample /><StudentDirectory people={pgStudents} groups={pgProgrammes} label="Programme" /></>;
-    case "ug-advisors": return <Advisors groups={ugBatches} />;
+    case "ug-advisors": return <>{ugAdvisors.map((a) => <section key={a.batch} className="group"><h2>{a.batch}</h2><ul className="cards people">{a.names.map((name) => { const f = faculty.find((x) => x.name === name)!; return <li key={name}><ImagePlaceholder label={name} className="portrait" /><h3><Link href={`/people/faculty/${f.slug}`}>Prof. {name}</Link></h3><p>{f.designation}</p><p className="meta"><Icon name="mail" /><a href={`mailto:${f.email}`}>{f.email}</a></p>{a.unconfirmed && <p className="note">To be confirmed</p>}</li>; })}</ul></section>)}</>;
     case "pg-advisors": return <Advisors groups={pgProgrammes} />;
     case "ug-courses": return <><h2>{bs.title}</h2><CurriculumView data={bs} /></>;
     case "pg-courses": return <>{[msc, mtech].map((x) => <section key={x.id} id={x.id} className="group"><h2>{x.title}</h2><CurriculumView data={x} /></section>)}<h2>Joint M.Sc.-Ph.D. and Ph.D.</h2><Tba text="Coursework set by the department" /></>;

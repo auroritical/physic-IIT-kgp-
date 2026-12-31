@@ -5,6 +5,14 @@ const n = (i: number) => String(i + 1).padStart(2, "0");
 export const scholars = Array.from({ length: 45 }, (_, i) => ({ name: `Research Scholar XYZ ${n(i)}`, email: "xyz@phy.iitkgp.ac.in", area: ["Condensed Matter Physics", "Optics and Photonics", "Astrophysics and Cosmology"][i % 3], supervisor: `Prof. XYZ ${1 + (i % 4)}` }));
 export const ugBatches = ["First year", "Second year", "Third year", "Fourth year", "Fifth year (B.S.-M.S.)"];
 export const pgProgrammes = ["M.Sc. in Physics", "Joint M.Sc.-Ph.D. in Physics", "M.Tech. in Functional Materials and Devices"];
+// Undergraduate faculty advisors, January 2027. Names must match src/content/faculty.ts.
+export const ugAdvisors: { batch: string; names: string[]; unconfirmed?: boolean }[] = [
+  { batch: "First year", names: ["Vishwanath Shukla"] },
+  { batch: "Second year", names: ["Jyotirmoy Bhattacharya"] },
+  { batch: "Third year", names: ["Sitikantha Dhurjati Das", "Partha Roy Chaudhuri"] },
+  { batch: "Fourth year", names: ["Poornachandra Sekhar Burada"] },
+  { batch: "Fifth year (B.S.-M.S.)", names: ["Shivakiran B N Bhaktha"], unconfirmed: true },
+];
 // Roll numbers are placeholders (XX = year of admission).
 export const ugStudents = ugBatches.flatMap((group, g) => Array.from({ length: 8 }, (_, i) => ({ name: `Student XYZ ${n(g * 8 + i)}`, roll: `XXPH100${n(i)}`, group })));
 export const pgStudents = pgProgrammes.flatMap((group, g) => Array.from({ length: 8 }, (_, i) => ({ name: `Student XYZ ${n(g * 8 + i)}`, roll: `XXPH400${n(g * 8 + i)}`, group })));

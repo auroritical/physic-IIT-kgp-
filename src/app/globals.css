@@ -62,6 +62,7 @@ button[aria-expanded=true]>.icon-down{transform:rotate(180deg)}
 .dots{position:absolute;bottom:1.1rem;left:0;right:0;display:flex;justify-content:center;gap:.25rem}.dots button{width:1.6rem;height:1.6rem;border:0;background:none;padding:0;cursor:pointer;display:grid;place-items:center}.dots button:before{content:"";width:.7rem;height:.7rem;border-radius:50%;border:2px solid #fff}.dots button[aria-current]:before{background:#fff}
 .statement{text-align:center;padding-block:clamp(3.500rem,6vw,5.500rem)}
 .statement h1{font-size:clamp(2.500rem,5.500vw,4.500rem);font-weight:600}.statement p{font:400 clamp(1.2rem,2vw,1.6rem)/1.5 var(--serif);color:var(--grey);max-width:44rem;margin:1.1rem auto 0}
+.home-splits p{font-size:1.15rem;max-width:34rem}.home-splits .button{margin-top:1.4rem}
 .home-splits{padding-block:clamp(3.500rem,6vw,5.500rem);display:grid;gap:clamp(3rem,6vw,5.500rem)}
 .stepper{display:flex;align-items:center;gap:.6rem;margin-top:2rem}.stepper span{margin-right:auto;color:var(--grey)}
 .stepper button,.carousel>button{width:2.750rem;height:2.750rem;border-radius:50%;border:2px solid var(--main);background:#fff;color:var(--main);display:grid;place-items:center;cursor:pointer;flex:none}
@@ -122,7 +123,7 @@ th{text-align:left;background:var(--dark);color:#fff;font-weight:700;padding:.7r
 .tabs{display:flex;flex-wrap:wrap;gap:.4rem 2rem}.tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:.4rem 0;color:var(--grey);cursor:pointer;font-size:1.125rem}.tabs button:hover{color:var(--main)}.tabs button[aria-pressed=true]{color:var(--main);border-color:var(--main);font-weight:700}
 .content>.tabs{margin-top:2rem}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(14.500rem,1fr));gap:3rem 2.250rem}.content>.cards{margin-top:2.25rem}.cards.small{grid-template-columns:repeat(auto-fill,minmax(11rem,1fr));gap:1.75rem}
-.cards li{min-width:0;overflow-wrap:anywhere}.cards a{color:inherit}.cards li>a{text-decoration:none}.cards h2 a{text-decoration:none}.cards h2 a:hover{color:var(--main);text-decoration:underline}
+.cards li{min-width:0;overflow-wrap:anywhere}.cards a{color:inherit}.cards li>a{text-decoration:none}.cards :is(h2,h3) a{text-decoration:none}.cards :is(h2,h3) a:hover{color:var(--main);text-decoration:underline}
 .cards h2,.cards h3{font:700 1.375rem/1.3 var(--sans);margin:1.1rem 0 .35rem}.cards.small h3{font-size:1.125rem}
 .portrait{aspect-ratio:1}.rank{font-weight:700;margin-bottom:.4rem}
 .meta{display:flex;align-items:center;gap:.5rem;color:var(--grey);font-size:.98rem;margin-top:.25rem}.meta a{text-decoration:none;min-width:0}.meta a:hover{text-decoration:underline;color:var(--main)}

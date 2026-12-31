@@ -13,8 +13,8 @@ export default function Home() {
     ]} />
     <section className="wrap statement"><h1>Department of Physics</h1><p>Teaching and research at the Indian Institute of Technology Kharagpur since 1951.</p></section>
     <div className="blue"><div className="wrap home-splits">
-      <Split image="Department entrance and garden" title="Our Story" text={[]} links={[["Read more", "/about"]]} />
-      <Split image="Optical measurement" title="Research" text={[]} links={[["Explore our research", "/research"]]} />
+      <Split image="Department entrance and garden" title="Our Story" text={["The department began in 1951, in the first years of the institute. More than seven decades later, it takes students from their first physics course to a doctorate, in classrooms and laboratories on the same campus."]} links={[["Read more", "/about"]]} />
+      <Split image="Optical measurement" title="Research" text={["Our faculty study the very large and the very small, from cosmology and gravity to quantum materials and living matter.", "Some work with theory and large simulations. Others build experiments with lasers, detectors and very low temperatures."]} links={[["Explore our research", "/research"]]} />
       <Split image="Microscope work" title="Our Programmes" text={[]} links={[["B.S. in Physics", "/academics/undergraduate"], ["M.Sc. in Physics", "/academics/graduate/programmes#msc"], ["Joint M.Sc.-Ph.D. in Physics", "/academics/graduate/programmes#msc-phd"], ["M.Tech. in Functional Materials and Devices", "/academics/graduate/programmes#mtech"], ["Ph.D. in Physics", "/academics/graduate/programmes#phd"]]} />
     </div></div>
     <section className="wrap section"><h2>News</h2><HomeNews items={news.slice(0, 9)} /></section>
