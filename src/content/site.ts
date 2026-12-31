@@ -1,115 +1,125 @@
-import { physoc, researchAreas } from "./facts";
+import { bs, msc, mtech } from "./curriculum";
+import { physocSocial, programmes, researchAreas } from "./facts";
+import { faculty } from "./people";
+import { labs } from "./records";
 
 export type LinkItem = { label: string; href: string; note?: string };
-export type Block =
-  | { t: "h" | "p" | "pending" | "image"; text: string }
-  | { t: "list"; items: string[] }
-  | { t: "links"; items: LinkItem[] }
-  | { t: "programmes"; level: "undergraduate" | "graduate" }
-  | { t: "children" | "contact" | "map" | "calendar" };
-export type Page = { slug: string; title: string; intro: string; blocks: Block[]; children?: Page[] };
+export type Widget = "children" | "contact" | "map" | "calendar" | "agenda" | "faculty" | "postdocs" | "staff" | "scholars" | "ug-students" | "pg-students" | "ug-advisors" | "pg-advisors" | "ug-courses" | "pg-courses" | "ug-labs" | "pg-labs" | "programmes" | "labs" | "areas" | "papers" | "awards" | "openings" | "activities" | "voices" | "news" | "donate" | "ansatz";
+export type Block = { t: "h" | "p" | "tba" | "image"; text: string } | { t: "list"; items: string[] } | { t: "links"; items: LinkItem[] } | { t: "facts"; rows: [string, string][] } | { t: "w"; w: Widget };
+// `self` names the section's own page when it is listed inside its menu (for example "Overview").
+export type Page = { slug: string; title: string; heading?: string; self?: string; intro: string; blocks: Block[]; children?: Page[] };
 
 const h = (text: string): Block => ({ t: "h", text });
 const p = (text: string): Block => ({ t: "p", text });
-const pending = (text: string): Block => ({ t: "pending", text });
+const tba = (text: string): Block => ({ t: "tba", text });
 const image = (text: string): Block => ({ t: "image", text });
-const links = (...items: LinkItem[]): Block => ({ t: "links", items });
-const children: Block = { t: "children" };
-const page = (slug: string, title: string, intro: string, blocks: Block[] = [], kids?: Page[]): Page => ({ slug, title, intro, blocks, children: kids });
-
-const UG = "https://www.iitkgp.ac.in/curricula-ug";
-const PG = "https://www.iitkgp.ac.in/curricula-pg";
+const list = (...items: string[]): Block => ({ t: "list", items });
+const w = (name: Widget): Block => ({ t: "w", w: name });
+const links = (...rows: [string, string][]): Block => ({ t: "links", items: rows.map(([label, href]) => ({ label, href })) });
+const KGP = "https://www.iitkgp.ac.in";
+const bsInfo = programmes[0];
 
 export const site: Page[] = [
-  page("about", "About", "The department, its history and how to reach it.", [children], [
-    page("department", "About the Department", "Teaching and research in physics at IIT Kharagpur since 1951.", [
-      image("Department building"),
-      p("The Department of Physics was established in 1951. It offers undergraduate, postgraduate and doctoral programmes, and teaches physics courses to students across the institute."),
-      h("Research strengths"), { t: "list", items: researchAreas },
-      h("Infrastructure"), pending("A description of the department's buildings, laboratories and computing facilities."),
-      h("Vision and mission"), pending("The department's approved vision and mission statements."),
-    ]),
-    page("quick-links", "Quick Links", "Pages that students, faculty and staff use most.", [
-      h("Academic information"), links({ label: "Undergraduate curricula", href: UG }, { label: "Postgraduate curricula", href: PG }),
-      h("Student information"), links({ label: "Academic advisors", href: "/academics/undergraduate/advisors" }, { label: "Awards and scholarships", href: "/academics/awards" }, { label: "PhySoc", href: "/student-life/physoc" }),
-      h("Research"), links({ label: "Research labs", href: "/research/labs" }, { label: "Research papers", href: "/research/papers" }),
-      h("Faculty and staff"), links({ label: "Faculty directory", href: "/people/faculty" }, { label: "Staff directory", href: "/people/staff" }),
-      h("IIT Kharagpur"), links({ label: "Institute website", href: "https://www.iitkgp.ac.in/" }, { label: "Department page on the institute website", href: "https://www.iitkgp.ac.in/department/PH" }),
-    ]),
-    page("contact", "Contact and Directions", "Find the department or write to its office.", [{ t: "contact" }, h("Location"), { t: "map" }, h("Getting here"), pending("Directions from Kharagpur railway station and the campus gates."), h("Administrative contacts"), pending("Names, roles and contact details approved for publication.")]),
-    page("openings", "Current Openings", "Positions in the department.", [h("Faculty positions"), pending("Faculty openings, or a link to the institute's recruitment page."), h("Postdoctoral fellows"), pending("Openings published by faculty members."), h("Other opportunities"), pending("Project staff and other departmental openings.")]),
-    page("history", "History of the Department", "Key dates since the department was founded.", [h("1951"), p("The Department of Physics is established."), image("Archival photograph"), h("Later milestones"), pending("Dated milestones from department records, each with a source.")]),
-    page("ansatz", "Ansatz", "The student-written physics web magazine from PhySoc.", [
-      image("Ansatz cover"), p("Ansatz publishes articles by students on ideas and research across physics. Its name is the physicist's term for an educated guess that is later tested against results."),
-      h("Read an issue"), links(
-        { label: "Issue 1", href: "https://drive.google.com/file/d/14HEI0ySvv9NuAkvVY7WifKgZMUYRn4NT/view" },
-        { label: "Issue 2", href: "https://drive.google.com/file/d/11QSALAAm2AJoiC-g2Px9-vzOaZ29YJ0B/view" },
-        { label: "Issue 3", href: "https://drive.google.com/file/d/165lQ6BgK_GbW9JdK6EbTczQdoUlVVQBc/view" },
-        { label: "Archive of all issues", href: "https://drive.google.com/drive/folders/1T064xlyHYXjm-NwYRUvSNzCLkWnFK38s" }),
-      pending("Publication year and highlights for each issue."),
-    ]),
-  ]),
-  page("academics", "Academic Programmes", "Study physics from a first degree to a doctorate.", [children], [
-    page("undergraduate", "Undergraduate", "A four-year B.S. in Physics, with combined and second-major options.", [{ t: "programmes", level: "undergraduate" }, h("In this section"), children], [
-      page("courses", "Courses", "The undergraduate curriculum by year and semester.", [links({ label: "Official undergraduate curricula", href: UG }), pending("Course codes, titles and credits, imported from the official curriculum.")]),
-      page("laboratories", "Laboratories", "Teaching laboratories for undergraduate students.", [image("Teaching laboratory"), pending("Each laboratory's facilities, associated courses and person in charge.")]),
-      page("advisors", "Academic Advisors", "Faculty advisors for each undergraduate batch.", [h("Third year"), pending("Prof. Sitikanta and Prof. Partha Roy Choudhury have been suggested; full names to be confirmed."), h("Second year"), pending("Prof. Jyotirmoy has been suggested; full name to be confirmed."), h("First, fourth and fifth years"), pending("Advisor names.")]),
-      page("students", "Current Students", "Undergraduate students by batch.", [pending("Student entries, published only with each student's consent.")]),
-      page("community", "Community", "Undergraduate life in the department.", [p("The Physics Society, PhySoc, is the department's official undergraduate student society. It runs talks, competitions, lab visits and mentorship for new students."), links({ label: "Visit the PhySoc section", href: "/student-life/physoc" })]),
-    ]),
-    page("graduate", "Graduate", "Postgraduate and doctoral study in physics.", [{ t: "programmes", level: "graduate" }, h("In this section"), children], [
-      page("courses", "Courses", "Postgraduate curricula by programme and semester.", [links({ label: "Official postgraduate curricula", href: PG }), pending("Course codes, titles and credits, imported from the official curriculum.")]),
-      page("laboratories", "Laboratories and Facilities", "Facilities used in postgraduate teaching and research.", [image("Postgraduate laboratory"), pending("Laboratory names, facilities and persons in charge.")]),
-      page("advisors", "Academic Advisors", "Faculty advisors for each programme.", [pending("Advisor names for each postgraduate programme.")]),
-      page("students", "Current Students", "Postgraduate students by programme.", [pending("Student entries, published only with each student's consent.")]),
-      page("community", "Community", "Postgraduate life in the department.", [pending("An introduction to the postgraduate community.")]),
-    ]),
-    page("awards", "Awards and Scholarships", "Recognition and financial support for physics students.", [h("Institute awards"), pending("Award names, eligibility and selection criteria from institute records."), h("Department awards"), pending("Officially awarded department medals and their recipients."), h("Scholarships and fellowships"), pending("Schemes open to physics students, with official links.")]),
-  ]),
-  page("people", "People", "Faculty, researchers and staff of the department.", [children], [
-    page("faculty", "Faculty", "Search the department's faculty.", [pending("Faculty profiles, checked against the institute's records.")]),
-    page("postdocs", "Postdoctoral Fellows", "Postdoctoral researchers and their groups.", [pending("Postdoctoral fellows' profiles.")]),
-    page("staff", "Staff", "Laboratory and office staff.", [h("Faculty and laboratory assistants"), pending("Staff profiles."), h("Office staff"), pending("Staff profiles.")]),
-    page("scholars", "Research Scholars", "Doctoral researchers and their supervisors.", [pending("Research scholars' names, research areas and supervisors.")]),
-  ]),
-  page("research", "Research", "What the department studies, and where the work is done.", [children], [
-    page("labs", "Research Labs", "The department's research laboratories.", [image("Research laboratory"), pending("A page for each laboratory, written by its faculty in charge.")]),
-    page("areas", "Faculty by Research Area", "Find faculty through the subjects they work on.", [{ t: "list", items: researchAreas }, pending("Confirmed research areas and the faculty members in each.")]),
-    page("papers", "Research Papers", "Publications by year.", [pending("Publications, added by faculty members through their own accounts.")]),
-  ]),
-  page("student-life", "Student Life", "The people and events around a physics degree.", [children], [
-    page("physoc", "Physics Club: PhySoc", "The Physics Society is the department's official undergraduate student society.", [
-      image("PhySoc event"), h("What PhySoc is for"), { t: "list", items: ["Bringing students and faculty together", "Making physics resources and people easier to reach", "Mentoring new students on internships and higher studies"] },
-      h("What it runs"), { t: "list", items: ["Talks with researchers, professors and visiting scholars", "The Integration Bee and the Quantum Computation Cup", "Lab visits for junior students", "Chess and badminton tournaments"] },
-      h("Ansatz"), links({ label: "Read PhySoc's magazine", href: "/about/ansatz" }), h("Follow PhySoc"), links(...physoc.social, { label: "Current PhySoc website", href: physoc.site }), h("Team"), pending("Current office bearers, with their agreement."),
-    ]),
-    page("activities", "Social Activities", "Events that students organise each year.", [...["Interaction sessions", "Badminton tournament", "Chess tournament", "Freshers' meet", "Farewell", "Science Day"].flatMap((a) => [h(a), image(a)]), pending("Dates, descriptions and highlights for each event.")]),
-    page("voices", "Student Voices", "Students describe life at IIT Kharagpur Physics.", [...["Postgraduate department representative", "Undergraduate department representative", "PhySoc president", "PhySoc vice president", "Second-year undergraduate"].flatMap((r) => [h(r), pending("Message and photograph from the student.")])]),
-  ]),
-  page("news-events", "News & Events", "What is happening in the department.", [children], [
-    page("news", "Department News", "Announcements, research results and achievements.", [image("News photograph"), pending("News articles from the department.")]),
-    page("events", "Events Calendar", "Talks, competitions and department events.", [{ t: "calendar" }]),
-  ]),
-  page("support", "Support Our Department", "Help fund laboratories, scholarships and student work.", [
-    p("Alumni, faculty, organisations and well-wishers can help the department grow."),
-    h("What support makes possible"), { t: "list", items: ["Research infrastructure", "Student scholarships", "Laboratory development", "Academic initiatives", "Student activities"] },
-    h("How to give"), pending("Online giving opens only after the institute approves an official donation route. No payments are taken on this site."),
-    links({ label: "Ask about supporting the department", href: "/about/contact" }),
-  ]),
+  { slug: "about", title: "About", heading: "About the Department", self: "About the Department", intro: "Teaching and research in physics at IIT Kharagpur since 1951.", blocks: [
+    image("Department faculty"),
+    p("The Department of Physics was established in 1951. It teaches undergraduate, postgraduate and doctoral students, and offers physics courses to students across the institute."),
+    h("Academic programmes"), p("The department offers a four-year B.S. with an option to move to the B.S.-M.S., a two-year M.Sc., a joint M.Sc.-Ph.D., an M.Tech. in Functional Materials and Devices, and a Ph.D."), links(["Academic programmes", "/academics"]),
+    h("Research"), p("Research covers both theory and experiment, in areas including:"), list(...researchAreas),
+    h("Infrastructure"), p(`The department runs teaching laboratories for its courses and research laboratories in fields such as condensed matter, magnetism, semiconductors, nuclear physics and Raman spectroscopy.`), links(["Research labs", "/research/labs"]), image("Laboratory or department building"),
+    h("Vision and mission"), tba("The department's approved vision and mission"),
+  ], children: [
+    { slug: "quick-links", title: "Quick Links", intro: "Links for students, faculty and staff. Some need an institute login.", blocks: [
+      h("Academic information"), links(["Undergraduate curricula", KGP + "/curricula-ug"], ["Postgraduate curricula", KGP + "/curricula-pg"], ["Academic calendar", KGP + "/academic-calendar-ug"], ["Central Library", KGP + "/academics-library"]),
+      h("Student information"), links(["ERP", "https://erp.iitkgp.ac.in"], ["Career Development Centre", "https://cdc.iitkgp.ac.in/"], ["Transcripts and certificates", "https://erp.iitkgp.ac.in/DupCertReqPortal/auth/welcome.htm"], ["Anti-ragging measures", KGP + "/anti-ragging-measures"], ["PhySoc", "/student-life/physoc"]),
+      h("Research"), links(["Research papers", "/research/papers"], ["Prime Minister's Research Fellowship", "https://www.pmrf.in/"]),
+      h("Faculty and staff"), links(["Faculty directory", "/people/faculty"], ["Institute mail", "https://iitkgpmail.iitkgp.ac.in/"], ["Communication directory (PDF)", KGP + "/assets/pdf/comdir.pdf"]),
+      h("Administrative resources"), links(["Holidays", KGP + "/holidays"], ["Tenders", KGP + "/tenders"], ["Right to Information", KGP + "/right-to-information"], ["Internal Complaints Committee", KGP + "/internal-complaints-committee"]),
+      h("IIT Kharagpur"), links(["Institute website", KGP + "/"], ["Announcements", KGP + "/iitkgp-announcements"], ["Campus map", KGP + "/campus-map"]),
+    ] },
+    { slug: "contact", title: "Contact and Directions", intro: "Find the department or write to its office.", blocks: [w("contact"), w("map"),
+      h("Getting to the department"), p("By air: fly to Kolkata, then continue to Kharagpur by train or road."), p("By rail: Kharagpur Junction is the nearest station. Taxis and auto-rickshaws run from the station to the campus."), links(["How to reach IIT Kharagpur", KGP + "/how-to-reach"], ["Campus map", KGP + "/campus-map"]),
+      h("Parking"), tba("Visitor parking near the department"), h("Accessible entrance"), tba("Step-free route into the department"), h("Administrative contacts"), tba("Office contacts approved for publication")] },
+    { slug: "openings", title: "Current Openings", intro: "Faculty, postdoctoral and other positions in the department.", blocks: [w("openings"), h("Other positions at IIT Kharagpur"), links(["Jobs at IIT Kharagpur", KGP + "/navpage/jobs"])] },
+    { slug: "history", title: "History of the Department", intro: "The department since 1951.", blocks: [image("Archival photograph"), h("1951: The department is established"), p("The Department of Physics begins teaching and research at IIT Kharagpur."),
+      h("Academic developments"), image("Archival photograph"), tba("Dated milestones in teaching"), h("Research achievements"), p("Honours listed by the department include the MRSI Medal Award, the MRSI-ICSC Superconductivity and Materials Science Annual Prize, and the UGC Homi J. Bhabha Award."), tba("Recipients and years"),
+      h("Leadership through the years"), tba("Heads of the department, with photographs and terms"), h("The department today"), p("The department now teaches from the B.S. to the Ph.D., and its research covers a wide range of theory and experiment.")] },
+    { slug: "ansatz", title: "Physics Newsletter: Ansatz", intro: "The student-written physics web magazine of PhySoc.", blocks: [w("ansatz")] },
+  ] },
+  { slug: "academics", title: "Academic Programmes", intro: "Study physics from a first degree to a doctorate.", blocks: [w("children")], children: [
+    { slug: "undergraduate", title: "Undergraduate", heading: "Undergraduate Studies", self: "Overview", intro: "A four-year B.S. in Physics, with an option to move to the B.S.-M.S.", blocks: [image("Undergraduate students in the laboratory"),
+      h("About the programme"), { t: "facts", rows: [["Degree", bsInfo.name], ["Length", bsInfo.duration], ["Admission", bsInfo.admission]] },
+      p("Students take a common first year in science, mathematics and engineering. Core physics begins in the second year: mechanics, electromagnetism, quantum physics, thermal physics and optics. The third year adds quantum mechanics, electrodynamics, statistical, nuclear, atomic and condensed matter physics. The fourth year is for electives, a summer internship and a project."),
+      h("Moving to the B.S.-M.S."), p("After the third year, eligible students can move to the five-year B.S.-M.S. programme, subject to institute rules."),
+      h("Academic opportunities"), p("Project work in the fourth year and the summer internship give students time in a research group."), links(["Courses", "/academics/undergraduate/courses"], ["Laboratories", "/academics/undergraduate/laboratories"], ["Academic advisors", "/academics/undergraduate/advisors"]),
+      h("Community"), p("PhySoc, the Physics Society, runs talks, competitions, lab visits and mentorship for undergraduates."), links(["Undergraduate community", "/academics/undergraduate/community"])], children: [
+      { slug: "courses", title: "Courses", intro: "The B.S. curriculum by year and semester.", blocks: [w("ug-courses")] },
+      { slug: "laboratories", title: "Laboratories", intro: "Physics laboratories in the B.S. curriculum.", blocks: [w("ug-labs")] },
+      { slug: "advisors", title: "Academic Advisors", intro: "Faculty advisors for each undergraduate batch.", blocks: [w("ug-advisors")] },
+      { slug: "students", title: "Current Students", intro: "Undergraduate students by batch.", blocks: [w("ug-students")] },
+      { slug: "community", title: "Community", intro: "Undergraduate life in the department.", blocks: [image("PhySoc event"), h("About PhySoc"), p("The Physics Society is the department's official undergraduate student society. It connects students with faculty and with each other, and it puts enjoying physics first."),
+        h("Objectives"), list("Bring students and faculty together", "Make physics resources, people and ideas easier to reach", "Help new students find their way"),
+        h("Academic activities"), p("The PhySoc Academic Wing meets every Saturday."), h("Research interaction sessions"), p("Informal talks bring researchers, professors and visiting scholars to students. Junior students also tour the department's laboratories."),
+        h("Mentorship"), p("Senior students advise new students on internships and higher studies."), h("Events and competitions"), list("Integration Bee", "Quantum Computation Cup", "Chess and badminton tournaments"),
+        h("Links"), links(["PhySoc", "/student-life/physoc"], ["PhySoc events", "/student-life/physoc/events"], ["Student resources", "/student-life/physoc/resources"])] },
+    ] },
+    { slug: "graduate", title: "Graduate", heading: "Graduate Studies", self: "Overview", intro: "Postgraduate and doctoral study in physics.", blocks: [image("Postgraduate students"), h("About the programmes"), p("The department offers an M.Sc., a joint M.Sc.-Ph.D., an M.Tech. in Functional Materials and Devices, and a Ph.D. M.Sc. admission is through IIT JAM, and M.Tech. admission is through GATE."), links(["Compare the programmes", "/academics/graduate/programmes"], ["Courses", "/academics/graduate/courses"]), h("Community"), p("Postgraduate students and research scholars work in the department's research groups and laboratories."), links(["Research labs", "/research/labs"], ["Research scholars", "/people/scholars"])], children: [
+      { slug: "programmes", title: "Programmes", intro: "Length, admission route and content of each programme.", blocks: [w("programmes")] },
+      { slug: "courses", title: "Courses", intro: "Postgraduate curricula by programme and semester.", blocks: [w("pg-courses")] },
+      { slug: "laboratories", title: "Laboratories and Facilities", intro: "Laboratories in the M.Sc. and M.Tech. curricula.", blocks: [w("pg-labs")] },
+      { slug: "advisors", title: "Academic Advisors", intro: "Faculty advisors for each programme.", blocks: [w("pg-advisors")] },
+      { slug: "students", title: "Current Students", intro: "Postgraduate students by programme.", blocks: [w("pg-students")] },
+      { slug: "community", title: "Community", intro: "Postgraduate life in the department.", blocks: [image("Postgraduate community"), tba("An introduction from the postgraduate representative")] },
+    ] },
+    { slug: "awards", title: "Awards and Scholarships", intro: "Recognition and financial support for physics students.", blocks: [w("awards")] },
+  ] },
+  { slug: "people", title: "People", intro: "Faculty, researchers and staff of the department.", blocks: [w("children")], children: [
+    { slug: "faculty", title: "Faculty", intro: "Search by name, designation or research area.", blocks: [w("faculty")] },
+    { slug: "postdocs", title: "Postdoctoral Fellows", intro: "Postdoctoral researchers and their groups.", blocks: [w("postdocs")] },
+    { slug: "staff", title: "Staff", intro: "Laboratory and office staff.", blocks: [w("staff")] },
+    { slug: "scholars", title: "Research Scholars", intro: "Doctoral researchers and their supervisors.", blocks: [w("scholars")] },
+  ] },
+  { slug: "research", title: "Research", intro: "What the department studies, and where the work is done.", blocks: [image("Research in the department"), w("children")], children: [
+    { slug: "labs", title: "Research Labs", intro: "The department's research laboratories.", blocks: [w("labs")] },
+    { slug: "areas", title: "Faculty by Research Area", intro: "Find faculty through the subjects they work on.", blocks: [w("areas")] },
+    { slug: "papers", title: "Research Papers", intro: "Publications by year.", blocks: [w("papers")] },
+  ] },
+  { slug: "student-life", title: "Student Life", intro: "The people and events around a physics degree.", blocks: [h("Explore student life in Physics"), p("Students run their own society, magazine, talks and tournaments alongside their courses. New students meet the department at the Freshers' Meet, and the year closes with a farewell for the graduating batch."), w("children")], children: [
+    { slug: "physoc", title: "Physics Club: PhySoc", self: "About PhySoc", intro: "The official undergraduate student society of the Department of Physics.", blocks: [image("PhySoc banner"), h("About us"), p("PhySoc connects faculty and students, builds a close community, and makes physics resources, people and ideas accessible. It also mentors new students on internships and higher studies."),
+      h("Clicks"), image("Department badminton competition"), list("Department badminton competition", "Integration Bee", "A talk with Sir Michael Berry", "Farewell for the 2026 batch", "PhySoc Academic Wing meeting", "Department orientation"),
+      h("Find us"), w("map"), h("Get in touch"), tba("PhySoc's email address on phy.iitkgp.ac.in"), h("Follow us"), { t: "links", items: physocSocial }], children: [
+      { slug: "team", title: "Our Team", intro: "The students who make PhySoc events happen.", blocks: [image("PhySoc team"), { t: "facts", rows: [["President", "Bhoomik Modi"], ["Vice President", "Neeraj Laikara"], ["Advisors", "Sagarneel Ghoshal, Sanjay"], ["Social Chair", "Kazi Wasim Raj"], ["Ansatz Editor-in-Chief", "Harsh Gupta"], ["Outreach Chair", "Rakshita"], ["Executive Member", "Sahil Patil"], ["Ansatz Artists", "Samrudh R Kashyap, Praneeth Mutchu, Isiri Harithas"], ["Senior Student Members", "Aman Kumar, Rudraksh Thakur, Skanda K M"], ["Student Members", "Abir Dutta, Aditya Senapati, Darshana Katariya, Gaurish Malik, KVVH Vasishta, Padma Youdon, Sidhant Jain, Subhra Gour"]] }] },
+      { slug: "events", title: "Events", intro: "Talks, competitions and lab visits.", blocks: [h("Physics talks"), p("Informal, interactive talks with researchers, professors and visiting scholars."), image("Physics talk"), h("Competitions"), p("The Integration Bee and the Quantum Computation Cup run alongside chess and badminton tournaments."), image("Integration Bee"), h("Lab visits"), p("Guided laboratory tours for junior students, held every month or two."), image("Lab visit"), h("Events calendar"), w("agenda")] },
+      { slug: "resources", title: "Resources", intro: "Academic help from students, for students.", blocks: [h("Academic support"), links(["Phy'24: academic archive for the undergraduate batch of 2028", "https://sites.google.com/view/kgp-phy24/"]), h("Academic Wing"), p("PhySoc Academic Wing Meetings are held every Saturday."), h("Advising"), p("Student counsellors: Sagarneel and Sanjay."), links(["Faculty advisors", "/academics/undergraduate/advisors"])] },
+      { slug: "sponsors", title: "Sponsors", intro: "Support PhySoc's work with physics students.", blocks: [h("Become a sponsor"), p("Sponsors reach physics students and the wider university community, and support educational events and student projects."), tba("Contact for sponsorship on phy.iitkgp.ac.in"), h("Current sponsors"), tba("Sponsors approved by the department")] },
+    ] },
+    { slug: "activities", title: "Social Activities", intro: "Events that students organise each year.", blocks: [w("activities")] },
+    { slug: "voices", title: "Student Voices", intro: "Students describe life at IIT Kharagpur Physics.", blocks: [w("voices")] },
+  ] },
+  { slug: "news-events", title: "News & Events", intro: "What is happening in the department.", blocks: [w("children")], children: [
+    { slug: "news", title: "Department News", intro: "Announcements, research results and achievements.", blocks: [w("news")] },
+    { slug: "events", title: "Events Calendar", intro: "Talks, competitions and department events.", blocks: [w("calendar"), h("Upcoming events"), w("agenda")] },
+  ] },
+  { slug: "support", title: "Support Our Department", intro: "Help fund laboratories, scholarships and student work.", blocks: [p("Alumni, former students, faculty, organisations and well-wishers can all help the department grow."),
+    h("What your support makes possible"), list("Research infrastructure and laboratory development", "Student scholarships", "Academic initiatives", "Student activities"), h("Your gift"), w("donate")] },
 ];
 
-export type Resolved = { page: Page; path: string; trail: { title: string; path: string }[]; section: Page };
+export type NavLink = { title: string; path: string };
+export const childLinks = (pg: Page, path: string): NavLink[] => [...(pg.self ? [{ title: pg.self, path }] : []), ...(pg.children ?? []).map((x) => ({ title: x.title, path: `${path}/${x.slug}` }))];
+export type Resolved = { page: Page; path: string; trail: NavLink[]; section: Page };
 export const allPages: Resolved[] = [];
-const walk = (list: Page[], base: string, trail: Resolved["trail"], section?: Page) =>
-  list.forEach((pg) => {
-    const path = `${base}/${pg.slug}`;
-    allPages.push({ page: pg, path, trail, section: section ?? pg });
-    if (pg.children) walk(pg.children, path, [...trail, { title: pg.title, path }], section ?? pg);
-  });
+const walk = (items: Page[], base: string, trail: NavLink[], section?: Page) => items.forEach((pg) => {
+  const path = `${base}/${pg.slug}`;
+  allPages.push({ page: pg, path, trail, section: section ?? pg });
+  if (pg.children) walk(pg.children, path, [...trail, { title: pg.title, path }], section ?? pg);
+});
 walk(site, "", []);
 export const findPage = (path: string) => allPages.find((x) => x.path === path);
 
-export const searchIndex = allPages.map(({ page: pg, path, trail }) => ({
-  path, title: pg.title, intro: pg.intro, trail: trail.map((x) => x.title).join(" / "),
-  text: pg.blocks.flatMap((b) => ("text" in b && b.t !== "pending" && b.t !== "image" ? [b.text] : b.t === "list" ? b.items : b.t === "links" ? b.items.map((i) => i.label) : [])).join(" "),
-}));
+const curriculumText = (list: typeof bs[]) => list.flatMap((x) => x.years.flatMap((y) => y.terms.flatMap((t) => t.courses.map((c) => `${c.code} ${c.title}`)))).join(" ");
+const extra: Record<string, string> = { "/academics/undergraduate/courses": curriculumText([bs]), "/academics/graduate/courses": curriculumText([msc, mtech]), "/academics/graduate/programmes": programmes.map((x) => `${x.name} ${x.admission}`).join(" ") };
+export const searchIndex = [
+  ...allPages.map(({ page: pg, path, trail }) => ({ path, title: pg.heading ?? pg.title, intro: pg.intro, trail: trail.map((x) => x.title).join(" / "),
+    text: pg.blocks.flatMap((b) => (b.t === "h" || b.t === "p" ? [b.text] : b.t === "list" ? b.items : b.t === "links" ? b.items.map((i) => i.label) : b.t === "facts" ? b.rows.map((r) => r.join(" ")) : [])).join(" ") + " " + (extra[path] ?? "") })),
+  ...faculty.map((f) => ({ path: `/people/faculty/${f.slug}`, title: f.name, intro: [f.position, f.designation, ...f.interests].filter(Boolean).join(", ") || "Faculty member", trail: "People / Faculty", text: "" })),
+  ...labs.map((l) => ({ path: `/research/labs/${l.slug}`, title: l.name, intro: "Research laboratory", trail: "Research / Research Labs", text: "" })),
+];

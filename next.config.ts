@@ -1,12 +1,4 @@
 import type { NextConfig } from "next";
-const config: NextConfig = {
-  output: "standalone",
-  poweredByHeader: false,
-  headers: async () => [{ source: "/:path*", headers: [
-    { key: "X-Content-Type-Options", value: "nosniff" },
-    { key: "X-Frame-Options", value: "SAMEORIGIN" },
-    { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-    { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
-  ] }],
-};
+// The build writes plain files to out/, so any web server can host the site.
+const config: NextConfig = { output: "export", trailingSlash: true, images: { unoptimized: true } };
 export default config;

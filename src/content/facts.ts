@@ -1,4 +1,4 @@
-// Verified facts only. Each entry names the source it was checked against (1 January 2027).
+// Verified facts. Each group names the source it was checked against (1 January 2027).
 
 // Source: https://www.iitkgp.ac.in/department/PH
 export const contact = {
@@ -7,36 +7,27 @@ export const contact = {
   phone: "+91-3222-282286",
 };
 
-export type Programme = { name: string; level: "undergraduate" | "graduate"; summary: string; code?: string; status?: string };
-
-// Sources: ERP curricula lists linked from iitkgp.ac.in/curricula-ug and /curricula-pg;
-// the joint M.Sc.-Ph.D. and Ph.D. come from iitkgp.ac.in/department/PH.
+// Sources: ERP curricula lists (iitkgp.ac.in/curricula-ug, /curricula-pg) and iitkgp.ac.in/department/PH.
+// Admission routes and the B.S. to B.S.-M.S. option were supplied by the department team.
+export type Programme = { slug: string; name: string; level: "undergraduate" | "graduate"; duration: string; admission: string; summary: string };
 export const programmes: Programme[] = [
-  { name: "B.S. in Physics", level: "undergraduate", code: "PH2", summary: "Four-year undergraduate programme. Eligible students can move to a five-year B.S.-M.S. after the third year, subject to institute rules." },
-  { name: "Double Major in Physics", level: "undergraduate", code: "DM_PH2", summary: "A second major in Physics, listed in the institute's undergraduate curricula." },
-  { name: "Physics with Financial Engineering", level: "undergraduate", code: "PHJ", summary: "A combined curriculum listed by the institute under the Department of Physics." },
-  { name: "Physics with Engineering Entrepreneurship", level: "undergraduate", code: "PHK", summary: "A combined curriculum listed by the institute under the Department of Physics." },
-  { name: "M.Sc. in Physics", level: "graduate", code: "PH4", summary: "Two-year postgraduate programme in Physics." },
-  { name: "Joint M.Sc.-Ph.D. in Physics", level: "graduate", summary: "A combined route from postgraduate study to doctoral research.", status: "Current intake to be confirmed by the department" },
-  { name: "Solid State Technology", level: "graduate", code: "PH2", summary: "Postgraduate (M.Tech.) specialisation offered by the department.", status: "Current intake to be confirmed by the department" },
-  { name: "Functional Materials and Devices", level: "graduate", code: "PH3", summary: "Postgraduate specialisation listed under the Department of Physics.", status: "Degree title and current intake to be confirmed by the department" },
-  { name: "Ph.D. in Physics", level: "graduate", summary: "Doctoral research supervised by the department's faculty." },
+  { slug: "bs", name: "B.S. in Physics", level: "undergraduate", duration: "Four years, with an option to move to the five-year B.S.-M.S.", admission: "JEE (Advanced) rank", summary: "Core physics, mathematics and laboratory work, followed by electives, a summer internship and a project." },
+  { slug: "msc", name: "M.Sc. in Physics", level: "graduate", duration: "Two years", admission: "IIT JAM", summary: "Core theory and laboratory courses in the first year, then electives and a two-semester project." },
+  { slug: "msc-phd", name: "Joint M.Sc.-Ph.D. in Physics", level: "graduate", duration: "M.Sc. followed by doctoral research", admission: "IIT JAM", summary: "A combined route from postgraduate courses to doctoral research." },
+  { slug: "mtech", name: "M.Tech. in Functional Materials and Devices", level: "graduate", duration: "Two years", admission: "GATE", summary: "Functional materials, quantum devices and computational design, with a three-semester project." },
+  { slug: "phd", name: "Ph.D. in Physics", level: "graduate", duration: "Set by institute rules", admission: "The institute's Ph.D. admission process", summary: "Doctoral research supervised by the department's faculty." },
 ];
 
-// Source: https://www.iitkgp.ac.in/department/PH (selection; grouping to be confirmed by the department)
+// Source: https://www.iitkgp.ac.in/department/PH (selection from the published list)
 export const researchAreas = [
   "Astrophysics and Cosmology", "Atomic and Molecular Physics", "Biophysics", "Condensed Matter Physics",
-  "Nonlinear Dynamics and Hydrodynamics", "Nuclear and High-Energy Physics", "Optics and Photonics",
-  "Quantum Information", "Statistical Physics",
+  "Mathematical Physics", "Nonlinear Dynamics and Hydrodynamics", "Nuclear and High-Energy Physics",
+  "Optics and Photonics", "Quantum Information", "Statistical Physics",
 ];
 
 // Source: https://physociitkgp.org/
-export const physoc = {
-  site: "https://physociitkgp.org/",
-  email: "phyiitkharagpur@gmail.com",
-  social: [
-    { label: "Instagram", href: "https://www.instagram.com/PhySoc_IItKGP/" },
-    { label: "LinkedIn", href: "https://www.linkedin.com/company/phy-soc-iit-kharagpur/" },
-    { label: "YouTube", href: "https://www.youtube.com/@PhySoc-IITKGP" },
-  ],
-};
+export const physocSocial = [
+  { label: "Instagram", href: "https://www.instagram.com/PhySoc_IItKGP/" },
+  { label: "LinkedIn", href: "https://www.linkedin.com/company/phy-soc-iit-kharagpur/" },
+  { label: "YouTube", href: "https://www.youtube.com/@PhySoc-IITKGP" },
+];

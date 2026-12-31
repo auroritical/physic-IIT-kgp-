@@ -1,6 +1,6 @@
-# Department of Physics, IIT Kharagpur: website proposal
+# Department of Physics, IIT Kharagpur: website
 
-A proposed design. It is not the department's official website, and it says so on every page until `NEXT_PUBLIC_SITE_APPROVED=true`.
+A static site built with Next.js. There is no admin login or database yet; content lives in the files listed below.
 
 ## Run it
 
@@ -12,20 +12,26 @@ Needs Node.js 22.
 
 Open http://localhost:3000.
 
-## Where things are
+## Publish it
 
-- `src/content/facts.ts`: contact details, programmes and research areas, each with its source
-- `src/content/site.ts`: every page, its place in the menu and its content
-- `src/components`: header, footer and shared page parts
-- `src/app`: homepage, inner pages, search, sitemap
-- `tests/check_site.py`: checks every link, page width, menu and search against `npx next start -p 3111`
+**Vercel, for review:** import this repository at vercel.com/new and press Deploy. The defaults are right. Search engines stay blocked.
 
-## Progress
+**IIT Kharagpur hosting, for the final site:** set `NEXT_PUBLIC_SITE_URL` to the final address and `NEXT_PUBLIC_ALLOW_INDEXING=true`, run `npm run build`, and copy everything inside `out/` (including the hidden `.htaccess`) to the root of the web server. The site expects its own address, such as a subdomain, rather than a folder inside another site.
 
-- [x] Stage 1: design system, header, footer, homepage
-- [ ] Stages 2 and 3: every page exists with its navigation; directories, courses, filters, pagination and forms are still to build
-- [ ] Stage 4: Postgres database, accounts with authenticator-app codes, five admin roles, uploads, audit log
-- [ ] Stage 5: department Google Calendar, donation route (needs institute approval)
-- [ ] Stage 6: security, permission and performance testing; deployment
+## Edit the content
 
-Unverified details are shown as "Information awaited from the department". Do not replace them with guesses.
+| To change | Edit |
+| --- | --- |
+| Address, programmes, admission routes, research areas | `src/content/facts.ts` |
+| Course tables | `src/content/curriculum.ts` |
+| Faculty, students, staff, scholars | `src/content/people.ts` |
+| Labs, awards, papers, news, openings | `src/content/records.ts` |
+| Page text and menus | `src/content/site.ts` |
+| Academic advisors, activities, student voices | `src/components/ui.tsx` |
+| Logo | `public/iitkgp-logo.png` and `public/iitkgp-logo-white.png` |
+
+Entries named XYZ and lines starting "To be added" are placeholders. Sources for the real data are noted at the top of each file.
+
+## Check it
+
+`npm run build`, then `python3 tests/check_site.py` (needs Playwright for Python). It opens every page and tests menus, search, filters, page numbers and the giving form.

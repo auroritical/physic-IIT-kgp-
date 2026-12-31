@@ -5,8 +5,8 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "preview": "npx serve out"
   },
   "dependencies": {
     "@fontsource-variable/libre-franklin": "^6.0.2",
