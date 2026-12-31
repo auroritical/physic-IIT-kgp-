@@ -12,7 +12,7 @@ export default function Home() {
       { title: "News and Events", text: "Talks, results and announcements from the department.", link: "See what is on", href: "/news-events", image: "Department event" },
     ]} />
     <section className="wrap statement"><h1>Department of Physics</h1><p>Teaching and research at the Indian Institute of Technology Kharagpur since 1951.</p></section>
-    <div className="tint"><div className="wrap home-splits">
+    <div className="blue"><div className="wrap home-splits">
       <Split image="Archival or department photograph" title="Our Story" text={[]} links={[["Read more", "/about"]]} />
       <Split image="Research laboratory" title="Research" text={[]} links={[["Explore our research", "/research"]]} />
       <Split image="Students in class" title="Our Programmes" text={[]} links={[["B.S. in Physics", "/academics/undergraduate"], ["M.Sc. in Physics", "/academics/graduate/programmes#msc"], ["Joint M.Sc.-Ph.D. in Physics", "/academics/graduate/programmes#msc-phd"], ["M.Tech. in Functional Materials and Devices", "/academics/graduate/programmes#mtech"], ["Ph.D. in Physics", "/academics/graduate/programmes#phd"]]} />

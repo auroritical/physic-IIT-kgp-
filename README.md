@@ -31,6 +31,7 @@ Open http://localhost:3000.
 | Academic advisors, activities, student voices | `src/components/ui.tsx` |
 | Hide or show search and the Support page | `showSearch` and `showSupport` in `src/lib/config.ts` |
 | Opening advertisements (PDF) | Put the file in `public/documents`, then set `document` in `src/content/records.ts` |
+| Colours | The first line of `src/app/globals.css` |
 | Photographs | Put the file in `public/images`, then add a line in `src/content/photos.ts` |
 | Logo | `public/iitkgp-logo.png` and `public/iitkgp-logo-white.png` |
 
