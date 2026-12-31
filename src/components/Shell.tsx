@@ -6,7 +6,7 @@ import SideNav, { type Node } from "./SideNav";
 const toNode = (pg: Page, base: string): Node => ({ title: pg.title, path: `${base}/${pg.slug}`, children: pg.children?.map((c) => toNode(c, `${base}/${pg.slug}`)) });
 type Props = { current: Resolved; title?: string; intro?: string; trail?: NavLink[]; path?: string; banner?: string | false; children: React.ReactNode };
 
-// Every inner page uses this frame: breadcrumb, brown title strip, header picture, content, and the section menu on the right.
+// Every inner page uses this frame: breadcrumb, title strip, header picture, content, and the section menu on the right.
 export default function Shell({ current, title, intro, trail, path, banner, children }: Props) {
   const { page, section } = current, at = path ?? current.path, first = page.blocks[0];
   const main = page === section && !path, picture = banner ?? (first?.t === "image" ? first.text : page.title);
