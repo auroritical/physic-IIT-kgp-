@@ -1,21 +1,22 @@
 import Link from "next/link";
-import { childLinks, type NavLink, type Page, type Resolved } from "@/content/site";
+import { type NavLink, type Page, type Resolved } from "@/content/site";
+import { ImagePlaceholder } from "./basics";
+import SideNav, { type Node } from "./SideNav";
 
-function SideNav({ parent, base, path }: { parent: Page; base: string; path: string }) {
-  return <ul>{parent.self && <li><Link href={base} aria-current={path === base ? "page" : undefined}>{parent.self}</Link></li>}
-    {parent.children!.map((x) => {
-      const href = `${base}/${x.slug}`, inside = path === href || path.startsWith(href + "/");
-      return <li key={href}><Link href={href} className={inside ? "inside" : ""} aria-current={path === href && !x.self ? "page" : undefined}>{x.title}</Link>{inside && x.children && <SideNav parent={x} base={href} path={path} />}</li>;
-    })}</ul>;
+const toNode = (pg: Page, base: string): Node => ({ title: pg.title, path: `${base}/${pg.slug}`, children: pg.children?.map((c) => toNode(c, `${base}/${pg.slug}`)) });
+type Props = { current: Resolved; title?: string; intro?: string; trail?: NavLink[]; path?: string; banner?: string | false; children: React.ReactNode };
+
+// Every inner page uses this frame: breadcrumb, blue title strip, header picture, content, and the section menu on the right.
+export default function Shell({ current, title, intro, trail, path, banner, children }: Props) {
+  const { page, section } = current, at = path ?? current.path, first = page.blocks[0];
+  const main = page === section && !path, picture = banner ?? (first?.t === "image" ? first.text : page.title);
+  const name = title ?? page.heading ?? page.title, lead = intro ?? page.intro, newsy = main && section.slug === "news-events";
+  return <>
+    <nav aria-label="Breadcrumb" className="crumbs wrap"><ol><li><Link href="/">Home</Link></li>{(trail ?? current.trail).map((t) => <li key={t.path}><Link href={t.path}>{t.title}</Link></li>)}<li aria-current="page">{name}</li></ol></nav>
+    {newsy ? <div className="news-hero"><div className="wrap"><div><h1>{name}</h1><p>{lead}</p></div><ImagePlaceholder label={String(picture)} /></div></div>
+      : <><div className="strip"><div className="wrap"><h1>{name}</h1></div></div>{picture && <ImagePlaceholder label={picture} className={`banner${main ? " tall" : ""}`} />}</>}
+    <div className={`wrap inner${section.children ? " with-side" : ""}${at.startsWith("/student-life/physoc") ? " physoc-theme" : ""}`}>
+      <div className="content">{!newsy && <p className="lead">{lead}</p>}{children}</div>
+      {section.children && <SideNav key={at} root={toNode(section, "")} path={at} />}
+    </div></>;
 }
-// Every inner page uses this frame: breadcrumb, title, content, and the section menu on the right.
-export default function Shell({ current, title, intro, trail, path, children }: { current: Resolved; title?: string; intro?: string; trail?: NavLink[]; path?: string; children: React.ReactNode }) {
-  const { page, section } = current, base = `/${section.slug}`, crumbs = trail ?? current.trail;
-  return <div className="wrap inner">
-    <header className="page-head"><nav aria-label="Breadcrumb" className="crumbs"><ol><li><Link href="/">Home</Link></li>{crumbs.map((t) => <li key={t.path}><Link href={t.path}>{t.title}</Link></li>)}</ol></nav>
-      <h1>{title ?? page.heading ?? page.title}</h1><p>{intro ?? page.intro}</p></header>
-    <div className={section.children ? "with-side" : ""}><div className="content">{children}</div>
-      {section.children && <nav className="side" aria-label={`${section.title} section`}><Link className="side-title" href={base}>{section.title}</Link><SideNav parent={section} base={base} path={path ?? current.path} /></nav>}
-    </div></div>;
-}
-export { childLinks };

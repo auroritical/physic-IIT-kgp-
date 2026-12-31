@@ -1,16 +1,12 @@
 import Link from "next/link";
-import { physocSocial } from "@/content/facts";
-import { childLinks, site } from "@/content/site";
+import { contact, physocSocial } from "@/content/facts";
+import { site } from "@/content/site";
 import Logo from "./Logo";
-import { Contact } from "./ui";
 
-const columns = [...site.filter((s) => ["about", "academics", "research", "people", "student-life"].includes(s.slug))];
 export default function Footer() {
-  return <footer className="site-footer"><div className="wrap">
-    <div className="footer-top"><div><Logo white /><Contact /></div>
-      <div className="footer-links">{columns.map((s) => <nav key={s.slug} aria-label={`Footer: ${s.title}`}><h2>{s.title}</h2><ul>{childLinks(s, `/${s.slug}`).map((c) => <li key={c.path}><Link href={c.path}>{c.title}</Link></li>)}</ul></nav>)}
-        <nav aria-label="Footer: connect"><h2>Connect</h2><ul><li><Link href="/news-events/news">Department News</Link></li><li><Link href="/news-events/events">Events Calendar</Link></li><li><Link href="/support">Support Our Department</Link></li><li><a href="https://www.iitkgp.ac.in/">IIT Kharagpur website</a></li>{physocSocial.map((x) => <li key={x.href}><a href={x.href}>PhySoc on {x.label}</a></li>)}</ul></nav></div>
-    </div>
-    <p className="copyright">© {new Date().getFullYear()} Department of Physics, Indian Institute of Technology Kharagpur</p>
-  </div></footer>;
+  return <footer className="site-footer"><div className="wrap"><div className="footer-top">
+    <Logo white />
+    <address>{contact.address.slice(1).join(", ")}<br /><a href={`mailto:${contact.email}`}>{contact.email}</a><br /><a href={`tel:${contact.phone.replaceAll("-", "")}`}>{contact.phone}</a></address>
+    <nav aria-label="Footer"><ul>{site.map((s) => <li key={s.slug}><Link href={`/${s.slug}`}>{s.title}</Link></li>)}<li><Link href="/about/contact">Contact</Link></li><li><a href="https://www.iitkgp.ac.in/">IIT Kharagpur</a></li></ul></nav>
+  </div><div className="footer-end"><p>© {new Date().getFullYear()} Department of Physics, Indian Institute of Technology Kharagpur</p><p>PhySoc: {physocSocial.map((x) => <a key={x.href} href={x.href}>{x.label}</a>)}</p></div></div></footer>;
 }

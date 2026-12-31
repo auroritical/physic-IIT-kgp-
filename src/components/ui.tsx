@@ -1,12 +1,15 @@
 import Link from "next/link";
 import { calendarId, usingPhysocCalendar } from "@/lib/config";
+import { physocSocial } from "@/content/facts";
 import { bs, msc, mtech, type Curriculum } from "@/content/curriculum";
 import { contact, programmes, researchAreas } from "@/content/facts";
 import { faculty, labStaff, officeStaff, pgProgrammes, pgStudents, postdocs, scholars, ugBatches, ugStudents } from "@/content/people";
-import { awards, labs, news, newsCategories, openings, papers, pgLabs, ugLabs } from "@/content/records";
+import { awards, labs, news, newsCategories, postdocOpenings, papers, pgLabs, ugLabs } from "@/content/records";
 import type { Block, Resolved, Widget } from "@/content/site";
 import DonationForm from "./DonationForm";
-import { ImagePlaceholder, LinkList, Sample, Tba } from "./basics";
+import Carousel from "./Carousel";
+import { ArrowLinks, ImagePlaceholder, LinkList, Sample, Tba } from "./basics";
+import { Icon } from "./icons";
 import { FacultyDirectory, NewsList, PaperList, ScholarDirectory, StudentDirectory } from "./directories";
 
 export function Contact() {
@@ -18,6 +21,15 @@ const calendarSrc = (mode: string) => `https://calendar.google.com/calendar/embe
 export const Agenda = () => <iframe className="agenda" title="Upcoming events" loading="lazy" src={calendarSrc("AGENDA")} />;
 export const Calendar = () => <div className="calendar"><iframe className="month" title="Events by month" loading="lazy" src={calendarSrc("MONTH")} /><p className="note">{usingPhysocCalendar ? "Showing PhySoc's public calendar until a department calendar is set up. " : ""}Select an event to see its time, place and description.</p></div>;
 
+export function Split({ image, title, text, items, links, flip }: { flip?: boolean; image: string; title: string; text: string[]; items?: string[]; links?: [string, string][] }) {
+  return <section className={`split${flip ? " flip" : ""}`}><ImagePlaceholder label={image} /><div><h2>{title}</h2>{text.map((x) => <p key={x}>{x}</p>)}{items && <ul className="bullets">{items.map((x) => <li key={x}>{x}</li>)}</ul>}
+    {links && (links.length === 1 ? <Link className="button outline" href={links[0][1]}>{links[0][0]} <Icon name="arrow" /></Link> : <ArrowLinks rows={links} />)}</div></section>;
+}
+const LabCards = ({ rows }: { rows: typeof labs }) => <ul className="lab-cards">{rows.map((l) => <li key={l.slug}><Link href={`/research/labs/${l.slug}`}><ImagePlaceholder label={l.name} /><h3><span>{l.name}</span><Icon name="out" size={22} /></h3></Link><p>{l.about}</p></li>)}</ul>;
+function Awards({ level, children }: { level: "undergraduate" | "graduate"; children: React.ReactNode }) {
+  return <section id="awards" className="group"><h2>Scholarships and Awards</h2><div className="accordion">{awards.filter((a) => a.level === level).map((a) => <details key={a.name}><summary>{a.name}</summary><Facts rows={[["Eligibility", a.eligibility], ["Selection", a.criteria], ["Previous recipients", "To be added from convocation records"]]} /></details>)}{children}</div>
+    <p><a href="https://www.iitkgp.ac.in/prize-medals-awards">Institute rules for prizes and medals</a></p></section>;
+}
 const Facts = ({ rows }: { rows: [string, string][] }) => <dl className="facts">{rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>;
 
 function CurriculumView({ data }: { data: Curriculum }) {
@@ -25,7 +37,7 @@ function CurriculumView({ data }: { data: Curriculum }) {
     <tbody>{t.courses.map((c) => <tr key={c.code}><td>{c.code}</td><td>{c.title}</td><td>{c.ltp}</td><td>{c.credits}</td></tr>)}{t.slots?.map((s) => <tr key={s}><td></td><td>{s}</td><td></td><td></td></tr>)}</tbody></table></div>)}</section>)}
     <p className="note">L-T-P gives weekly lecture, tutorial and practical hours. <a href={data.source}>Official curriculum: {data.title}</a></p></>;
 }
-const PersonCards = ({ rows }: { rows: { name: string; lines: string[] }[] }) => <ul className="cards">{rows.map((x) => <li key={x.name}><ImagePlaceholder label={x.name} className="portrait" /><h3>{x.name}</h3>{x.lines.map((l) => <p key={l}>{l}</p>)}<p className="note">Email to be added</p></li>)}</ul>;
+const PersonCards = ({ rows }: { rows: { name: string; lines: string[] }[] }) => <ul className="cards">{rows.map((x) => <li key={x.name}><ImagePlaceholder label={x.name} className="portrait" /><h3>{x.name}</h3>{x.lines.map((l) => <p key={l}>{l}</p>)}<p className="meta"><Icon name="mail" />Email to be added</p></li>)}</ul>;
 const LabCourses = ({ rows }: { rows: { code: string; title: string }[] }) => <ul className="labs">{rows.map((x) => <li key={x.code}><ImagePlaceholder label={x.title} /><div><h2>{x.title}</h2><Facts rows={[["Associated course", x.code], ["Facilities", "To be added"], ["In charge", "Prof. XYZ"]]} /></div></li>)}</ul>;
 const Advisors = ({ groups }: { groups: string[] }) => <><Sample />{groups.map((g) => <section key={g} className="group"><h2>{g}</h2><ul className="cards small">{[1, 2].map((i) => <li key={i}><ImagePlaceholder label="Prof. XYZ" className="portrait" /><h3>Prof. XYZ</h3><p className="note">xyz@phy.iitkgp.ac.in</p></li>)}</ul></section>)}</>;
 
@@ -37,7 +49,6 @@ function WidgetView({ w, current }: { w: Widget; current: Resolved }) {
     case "children": return <LinkList items={(current.page.children ?? []).map((c) => ({ label: c.title, href: `${current.path}/${c.slug}`, note: c.intro }))} />;
     case "contact": return <Contact />;
     case "map": return <Map />;
-    case "calendar": return <Calendar />;
     case "agenda": return <Agenda />;
     case "faculty": return <FacultyDirectory people={faculty} />;
     case "postdocs": return <><Sample /><PersonCards rows={postdocs} /></>;
@@ -52,15 +63,25 @@ function WidgetView({ w, current }: { w: Widget; current: Resolved }) {
     case "ug-labs": return <LabCourses rows={ugLabs} />;
     case "pg-labs": return <LabCourses rows={pgLabs} />;
     case "programmes": return <>{programmes.filter((x) => x.level === "graduate").map((x) => <section key={x.slug} id={x.slug} className="group"><h2>{x.name}</h2><p>{x.summary}</p><Facts rows={[["Length", x.duration], ["Admission", x.admission]]} />{(x.slug === "msc" || x.slug === "mtech") && <p><Link href={`/academics/graduate/courses#${x.slug}`}>See the courses</Link></p>}</section>)}</>;
-    case "labs": return <ul className="lab-cards">{labs.map((l) => <li key={l.slug}><ImagePlaceholder label={l.name} /><h2><Link href={`/research/labs/${l.slug}`}>{l.name}</Link></h2><p className="note">Faculty in charge: Prof. XYZ</p></li>)}</ul>;
+    case "labs": return <LabCards rows={labs} />;
+    case "lab-preview": return <section className="group"><h2>Research Labs</h2><LabCards rows={labs.slice(0, 6)} /><Link className="button outline" href="/research/labs">All research labs <Icon name="arrow" /></Link></section>;
     case "areas": return <><p><Link href="/people/faculty">Go to the faculty directory</Link></p>{researchAreas.map((a) => { const f = faculty.filter((x) => x.areas.includes(a)); return <section key={a} className="group area"><h2>{a}</h2>{f.length ? <p>{f.map((x, i) => <span key={x.slug}>{i > 0 && ", "}<Link href={`/people/faculty/${x.slug}`}>{x.name}</Link></span>)}</p> : <Tba text="Faculty members" />}</section>; })}</>;
     case "papers": return <><Sample /><PaperList papers={papers} /></>;
-    case "awards": return <>{(["Undergraduate awards", "Postgraduate awards"] as const).map((level) => <section key={level} className="group"><h2>{level}</h2>{awards.filter((a) => a.level === level).map((a) => <article key={a.name} className="award"><h3>{a.name}</h3><Facts rows={[["Eligibility", a.eligibility], ["Selection", a.criteria], ["Previous recipients", "To be added from convocation records"]]} /></article>)}</section>)}
-      <h2>Department awards</h2><Tba text="Prizes given by the department, with eligibility and recipients" /><h2>Scholarships and fellowships</h2><h3>Undergraduate scholarships</h3><Tba text="Institute and merit-cum-means scholarships, with current rules" /><h3>Postgraduate scholarships</h3><Tba text="Schemes open to M.Sc. and M.Tech. students" /><h3>Research fellowships</h3><LinkList items={[{ label: "Prime Minister's Research Fellowship", href: "https://www.pmrf.in/", note: "National fellowship for doctoral research. See its website for eligibility and dates." }]} />
-      <p className="note"><a href="https://www.iitkgp.ac.in/prize-medals-awards">Institute rules for prizes and medals</a></p></>;
-    case "openings": return <><Sample />{openings.map((g) => <section key={g.category} className="group"><h2>{g.category}</h2>{g.items.map((o) => <article key={o.title} className="award"><h3>{o.title}</h3><p>{o.description}</p><Facts rows={[["Group", o.group], ["Eligibility", o.eligibility], ["How to apply", o.apply], ["Important dates", o.dates]]} />{o.document ? <p><a href={o.document}>Download the advertisement (PDF)</a></p> : <p className="note">Advertisement (PDF) to be added</p>}</article>)}</section>)}</>;
+    case "ug-awards": return <Awards level="undergraduate"><details><summary>Undergraduate scholarships</summary><Tba text="Institute and merit-cum-means scholarships, with current rules" /></details><details><summary>Department awards</summary><Tba text="Prizes given by the department, with eligibility and recipients" /></details></Awards>;
+    case "pg-awards": return <Awards level="graduate"><details><summary>Prime Minister&rsquo;s Research Fellowship</summary><p>A national fellowship for doctoral research. <a href="https://www.pmrf.in/">See its website for eligibility and dates.</a></p></details><details><summary>Postgraduate scholarships</summary><Tba text="Schemes open to M.Sc. and M.Tech. students" /></details><details><summary>Department awards</summary><Tba text="Prizes given by the department, with eligibility and recipients" /></details></Awards>;
+    case "programme-table": return <div className="table-wrap"><table><thead><tr><th>Programme</th><th>Length</th><th>Admission</th></tr></thead><tbody>{programmes.filter((x) => x.level === "graduate").map((x) => <tr key={x.slug}><td><Link href={`/academics/graduate/programmes#${x.slug}`}>{x.name}</Link></td><td>{x.duration}</td><td>{x.admission}</td></tr>)}</tbody></table></div>;
+    case "societies": return <section className="group"><h2>Undergraduate Community</h2><div className="table-wrap"><table><thead><tr><th>Name</th><th>What it does</th></tr></thead><tbody>{([["PhySoc", "/student-life/physoc", "The department's official undergraduate student society, with talks, lab visits and mentorship."], ["Ansatz", "/about/ansatz", "PhySoc's web magazine, written by students."], ["Academic Wing", "/student-life/physoc/resources", "Weekly student-led academic meetings."], ["Competitions", "/student-life/physoc/events", "The Integration Bee, the Quantum Computation Cup, chess and badminton."]] as const).map(([n, h, d]) => <tr key={n}><td><Link href={h}>{n}</Link></td><td>{d}</td></tr>)}</tbody></table></div><p><Link href="/academics/undergraduate/community">More about the undergraduate community</Link></p></section>;
+    case "head": { const hod = faculty.find((x) => x.position?.startsWith("Head"))!; return <section className="split message"><div><h2>A Message from the Head</h2><Tba text="A message to students and visitors" /><p><strong>Prof. {hod.name}</strong><br />{hod.position}, Physics</p></div><ImagePlaceholder label={`Prof. ${hod.name}`} /></section>; }
+    case "openings": return <><section className="group"><h2>Faculty Positions</h2><div className="notice"><p><strong>Faculty posts are advertised by the institute, not by the department.</strong> Current openings, eligibility rules and the application form are on the IIT Kharagpur recruitment portal.</p><p>For questions about the department itself, write to <a href={`mailto:${contact.email}`}>{contact.email}</a>.</p><a className="button" href="https://erp.iitkgp.ac.in/Jobs/auth/facapps.htm">Go to faculty openings at IIT KGP <Icon name="out" /></a></div></section>
+      <section className="group"><h2>Postdoctoral Positions</h2><Sample />{postdocOpenings.map((o) => <article key={o.title} className="panel"><h3>{o.title}</h3><p>{o.description}</p><Facts rows={[["Group", o.group], ["Eligibility", o.eligibility], ["How to apply", o.apply], ["Important dates", o.dates]]} />{o.document ? <a className="file-tab" href={o.document}><Icon name="file" size={22} />Advertisement (PDF)</a> : <span className="file-tab empty"><Icon name="file" size={22} />Advertisement (PDF) to be added</span>}</article>)}</section>
+      <section className="group"><h2>Other Positions at IIT Kharagpur</h2><ArrowLinks rows={[["Institute postdoctoral positions", "https://erp.iitkgp.ac.in/Jobs/auth/pdfapps.htm"], ["Project positions", "https://erp.iitkgp.ac.in/SRICStaffRecruitment2/temporaryJobs.htm"], ["Staff openings", "https://www.iitkgp.ac.in/non-teaching-positions"]]} /></section></>;
+    case "news-home": { const [top, ...rest] = news; return <><Sample /><div className="lead-row"><div><Link className="lead-story" href={`/news-events/news/${top.slug}`}><ImagePlaceholder label="Lead news photograph" /><h2>{top.title}</h2></Link><p>{top.summary}</p></div><Link className="whats-on" href="/news-events/events"><strong>What&rsquo;s on</strong><span>View events for the Department of Physics</span><Icon name="arrow" size={26} /></Link></div>
+      <section className="latest"><h2>Latest News</h2><ul className="news-cards three">{rest.slice(0, 3).map((x) => <li key={x.slug}><Link href={`/news-events/news/${x.slug}`}><ImagePlaceholder label="News photograph" /><h3>{x.title}</h3></Link><p>{x.summary}</p></li>)}</ul><Link className="button outline" href="/news-events/news">More news <Icon name="arrow" /></Link></section></>; }
+    case "physoc-home": return <><section className="split"><div><h2>About us</h2><p>We are the official student society of the Department of Physics, run by undergraduates who bring physics events to life.</p><p>We connect faculty and students, build a close community, and make physics resources, people and ideas open to anyone interested. That means seminars, research showcases, or an evening of games. We also mentor new students on internships and higher studies.</p><p>Above all, we want physics to be fun, and not only formulas and theorems.</p></div><ImagePlaceholder label="PhySoc members" /></section>
+      <section className="group"><h2>Clicks</h2><Carousel label="photos">{["Departmental Badminton Competition", "Integration Bee", "A Talk with Sir Michael Berry", "Farewell 2026 Batch", "PhySoc AWM", "Departmental Orientation"].map((x) => <li key={x}><ImagePlaceholder label={x} /><p>{x}</p></li>)}</Carousel></section>
+      <section className="split touch"><Map /><div><h2>Get In Touch</h2><p>Have an idea for an event, a good quote from a lecture, or a question for us?</p><p><strong>Email:</strong> to be added (phy.iitkgp.ac.in address)</p><p><strong>Follow us:</strong> {physocSocial.map((x, i) => <span key={x.href}>{i > 0 && ", "}<a href={x.href}>{x.label}</a></span>)}</p></div></section></>;
     case "activities": return <>{activities.map(([name, text]) => <section key={name} className="group activity"><h2>{name}</h2><div className="photo-row">{[1, 2, 3].map((i) => <ImagePlaceholder key={i} label={name} />)}</div><p>{text}</p><Tba text="Date and highlights" /></section>)}</>;
-    case "voices": return <><Sample />{voices.map((v) => <article key={v} className="voice"><ImagePlaceholder label={v} className="portrait" /><div><h2>XYZ</h2><p className="note">{v}</p><h3>Life in the department</h3><p>The student&rsquo;s message will appear here.</p><h3>Academic and extracurricular experience</h3><p>To be added.</p><h3>Advice for prospective students</h3><p>To be added.</p></div></article>)}</>;
+    case "voices": return <><Sample />{voices.map((v, i) => <article key={v} className={`split voice${i % 2 ? " flip" : ""}`}><ImagePlaceholder label={v} className="portrait" /><div><h2>Student XYZ {i + 1}</h2><blockquote>The student&rsquo;s message will appear here.</blockquote></div></article>)}</>;
     case "news": return <><Sample /><NewsList items={news} categories={newsCategories} /></>;
     case "donate": return <DonationForm email={contact.email} />;
     case "ansatz": return <><p>Ansatz publishes articles by students on ideas and research across physics. Its name is the physicist&rsquo;s term for an educated guess that is later tested against results.</p>
@@ -71,6 +92,7 @@ function WidgetView({ w, current }: { w: Widget; current: Resolved }) {
 
 export function Blocks({ current }: { current: Resolved }) {
   return <>{current.page.blocks.map((b: Block, i) => {
+    if (!i && b.t === "image") return null; // shown as the header picture
     switch (b.t) {
       case "h": return <h2 key={i}>{b.text}</h2>;
       case "p": return <p key={i}>{b.text}</p>;
@@ -79,6 +101,7 @@ export function Blocks({ current }: { current: Resolved }) {
       case "list": return <ul key={i} className="bullets">{b.items.map((x) => <li key={x}>{x}</li>)}</ul>;
       case "links": return <LinkList key={i} items={b.items} />;
       case "facts": return <Facts key={i} rows={b.rows} />;
+      case "split": return <Split key={i} {...b} flip={current.page.blocks.slice(0, i).filter((x) => x.t === "split").length % 2 === 1} />;
       case "w": return <WidgetView key={i} w={b.w} current={current} />;
     }
   })}</>;

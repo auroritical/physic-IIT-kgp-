@@ -17,9 +17,9 @@ export default async function Profile({ params }: Props) {
   if (!f) notFound();
   const rows: [string, string][] = [["Designation", f.designation], ["Email", f.email], ...(f.phone ? [["Office telephone", f.phone] as [string, string]] : []), ["Office", f.office ?? "To be added"]];
   const parent = findPage("/people/faculty")!;
-  return <Shell current={parent} title={f.name} intro={[f.position, f.designation].filter(Boolean).join(", ") || "Faculty member"} trail={[...parent.trail, { title: "Faculty", path: parent.path }]} path={`${parent.path}/${slug}`}>
+  return <Shell current={parent} title={f.name} intro={[f.position, f.designation].filter(Boolean).join(", ") || "Faculty member"} trail={[...parent.trail, { title: "Faculty", path: parent.path }]} path={`${parent.path}/${slug}`} banner="Department faculty">
     <div className="profile"><ImagePlaceholder label={f.name} className="portrait" /><Facts rows={rows} /></div>
-    <ul className="link-list">{f.website && <li><a href={f.website}>Personal or group website</a></li>}<li><a href={f.official}>Profile on the IIT Kharagpur website</a></li></ul>
+    <ul className="link-list">{f.website && <li><a href={f.website}>Personal or group website</a></li>}{f.scholar && <li><a href={f.scholar}>Google Scholar</a></li>}<li><a href={f.official}>Profile on the IIT Kharagpur website</a></li></ul>
     <h2>Biography</h2>{f.about ? <p>{f.about}</p> : <Tba text="Short biography" />}
     <h2>Research interests</h2>{f.interests.length ? <ul className="bullets">{f.interests.map((x) => <li key={x}>{x}</li>)}</ul> : <Tba text="Research interests" />}
     <h2>Education</h2>{f.education ? <p>{f.education}</p> : <Tba text="Degrees and institutions" />}

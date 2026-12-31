@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useId, useState } from "react";
 import type { Faculty } from "@/content/people";
 import { ImagePlaceholder } from "./basics";
+import { Icon } from "./icons";
 
 const has = (text: string, q: string) => q.toLowerCase().split(/\s+/).filter(Boolean).every((x) => text.toLowerCase().includes(x));
 
@@ -28,15 +29,16 @@ function usePages<T>(rows: T[], size: number) {
   return { page, pages, go, shown: rows.slice((page - 1) * size, page * size) };
 }
 
+const tabs = ["All", "Professor", "Associate Professor", "Assistant Professor", "Other Appointments"];
 export function FacultyDirectory({ people }: { people: Faculty[] }) {
-  const [q, setQ] = useState(""), [rank, setRank] = useState(""), [area, setArea] = useState("");
-  const ranks = [...new Set(people.map((x) => x.designation))].sort(), areas = [...new Set(people.flatMap((x) => x.areas))].sort();
-  const rows = people.filter((x) => has(`${x.name} ${x.designation} ${x.position ?? ""} ${x.areas.join(" ")} ${x.interests.join(" ")}`, q) && (!rank || x.designation === rank) && (!area || x.areas.includes(area)));
-  return <><div className="filters"><Text label="Search faculty" value={q} onChange={setQ} /><Select label="Designation" value={rank} options={ranks} onChange={setRank} /><Select label="Research area" value={area} options={areas} onChange={setArea} /></div>
-    <Count n={rows.length} one="faculty member" many="faculty members" />
-    <ul className="cards">{rows.map((x) => <li key={x.slug}><ImagePlaceholder label={x.name} className="portrait" /><h2><Link href={`/people/faculty/${x.slug}`}>{x.name}</Link></h2>
-      {x.position && <p><strong>{x.position}</strong></p>}<p>{x.designation}</p>{x.areas.length > 0 && <p className="note">{x.areas.join(", ")}</p>}
-      <p><a href={`mailto:${x.email}`}>{x.email}</a></p></li>)}</ul></>;
+  const [tab, setTab] = useState("All");
+  const rows = people.filter((x) => tab === "All" || x.designation === tab || (tab === "Other Appointments" && !tabs.includes(x.designation)));
+  return <><div className="tabs" role="group" aria-label="Show faculty by designation">{tabs.map((t) => <button key={t} aria-pressed={t === tab} onClick={() => setTab(t)}>{t}</button>)}</div>
+    <p className="sr-only" role="status">{rows.length} faculty members</p>
+    <ul className="cards faculty">{rows.map((x) => <li key={x.slug}><Link href={`/people/faculty/${x.slug}`} tabIndex={-1} aria-hidden="true"><ImagePlaceholder label={x.name} className="portrait" /></Link><h2><Link href={`/people/faculty/${x.slug}`}>{x.name}</Link></h2>
+      <p className="rank">{x.designation}{x.position && <><br />{x.position}</>}</p>
+      <p className="meta"><Icon name="mail" /><a href={`mailto:${x.email}`}>{x.email}</a></p>{x.office && <p className="meta"><Icon name="pin" />{x.office}</p>}{x.phone && <p className="meta"><Icon name="phone" />{x.phone}</p>}
+      <p className="meta"><Icon name="link" /><a href={x.website ?? x.official}>Website</a>{x.scholar && <><span aria-hidden="true">|</span><Icon name="scholar" /><a href={x.scholar}>Google Scholar</a></>}</p></li>)}</ul></>;
 }
 
 export function ScholarDirectory({ people }: { people: { name: string; email: string; area: string; supervisor: string }[] }) {
@@ -50,12 +52,14 @@ export function ScholarDirectory({ people }: { people: { name: string; email: st
     <Pager page={page} pages={pages} go={go} /></>;
 }
 
-export function StudentDirectory({ people, groups, label }: { people: { name: string; group: string; programme: string }[]; groups: string[]; label: string }) {
+export function StudentDirectory({ people, groups, label }: { people: { name: string; roll: string; group: string }[]; groups: string[]; label: string }) {
   const [q, setQ] = useState(""), [group, setGroup] = useState("");
-  const rows = people.filter((x) => has(`${x.name} ${x.programme}`, q) && (!group || x.group === group));
-  return <><div className="filters"><Text label="Search students" value={q} onChange={setQ} /><Select label={label} value={group} options={groups} onChange={setGroup} /></div>
+  const rows = people.filter((x) => has(`${x.name} ${x.roll}`, q) && (!group || x.group === group));
+  const { page, pages, go, shown } = usePages(rows, 20);
+  return <><div className="filters"><Text label="Search by name or roll number" value={q} onChange={(v) => { setQ(v); go(1); }} /><Select label={label} value={group} options={groups} onChange={(v) => { setGroup(v); go(1); }} /></div>
     <Count n={rows.length} one="student" many="students" />
-    {groups.map((g) => { const r = rows.filter((x) => x.group === g); return r.length > 0 && <section key={g} className="group"><h2>{g}</h2><ul className="cards small">{r.map((x) => <li key={x.name}><ImagePlaceholder label={x.name} className="portrait" /><h3>{x.name}</h3><p className="note">{x.programme}</p></li>)}</ul></section>; })}</>;
+    {shown.length > 0 && <div className="table-wrap"><table><thead><tr><th>Name</th><th>Roll number</th><th>{label}</th></tr></thead><tbody>{shown.map((x) => <tr key={x.name}><td>{x.name}</td><td>{x.roll}</td><td>{x.group}</td></tr>)}</tbody></table></div>}
+    <Pager page={page} pages={pages} go={go} /></>;
 }
 
 export function PaperList({ papers }: { papers: { year: number; title: string; authors: string; journal: string; faculty: string; doi: string }[] }) {
@@ -73,6 +77,6 @@ export function NewsList({ items, categories }: { items: { slug: string; title: 
   const { page, pages, go, shown } = usePages(rows, 6);
   return <><div className="filters"><Text label="Search news" value={q} onChange={(v) => { setQ(v); go(1); }} /><Select label="Category" value={cat} options={categories} onChange={(v) => { setCat(v); go(1); }} /></div>
     <Count n={rows.length} one="story" many="stories" />
-    <ul className="news-list">{shown.map((x) => <li key={x.slug}><ImagePlaceholder label="News photograph" /><div><p className="note">{x.date}. {x.category}</p><h2><Link href={`/news-events/news/${x.slug}`}>{x.title}</Link></h2><p>{x.summary}</p></div></li>)}</ul>
+    <ul className="news-cards">{shown.map((x) => <li key={x.slug}><Link href={`/news-events/news/${x.slug}`}><ImagePlaceholder label="News photograph" /><p className="date">{x.date}</p><h2>{x.title}</h2></Link><p>{x.summary}</p></li>)}</ul>
     <Pager page={page} pages={pages} go={go} /></>;
 }

@@ -29,10 +29,12 @@ Open http://localhost:3000.
 | Labs, awards, papers, news, openings | `src/content/records.ts` |
 | Page text and menus | `src/content/site.ts` |
 | Academic advisors, activities, student voices | `src/components/ui.tsx` |
+| Hide or show search and the Support page | `showSearch` and `showSupport` in `src/lib/config.ts` |
+| Opening advertisements (PDF) | Put the file in `public/documents`, then set `document` in `src/content/records.ts` |
 | Logo | `public/iitkgp-logo.png` and `public/iitkgp-logo-white.png` |
 
 Entries named XYZ and lines starting "To be added" are placeholders. Sources for the real data are noted at the top of each file.
 
 ## Check it
 
-`npm run build`, then `python3 tests/check_site.py` (needs Playwright for Python). It opens every page and tests menus, search, filters, page numbers and the giving form.
+`npm run build`, then `python3 tests/check_site.py` (needs Playwright for Python). It opens every page and tests menus, search, filters, page numbers and the layout on phones.

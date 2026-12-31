@@ -1,10 +1,10 @@
 // Verified facts. Each group names the source it was checked against (1 January 2027).
 
-// Source: https://www.iitkgp.ac.in/department/PH
+// Office email and telephone: institute communication directory, https://www.iitkgp.ac.in/assets/pdf/comdir.pdf
 export const contact = {
   address: ["Department of Physics", "Indian Institute of Technology Kharagpur", "Kharagpur 721302", "West Bengal, India"],
-  email: "hod@phy.iitkgp.ac.in",
-  phone: "+91-3222-282286",
+  email: "phyoffice@phy.iitkgp.ac.in",
+  phone: "+91-3222-282285",
 };
 
 // Sources: ERP curricula lists (iitkgp.ac.in/curricula-ug, /curricula-pg) and iitkgp.ac.in/department/PH.

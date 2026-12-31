@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
-import "@fontsource-variable/stix-two-text";
-import "@fontsource-variable/libre-franklin";
+import "@fontsource-variable/noto-serif-display";
+import "@fontsource-variable/noto-serif";
+import "@fontsource/lato/400.css";
+import "@fontsource/lato/700.css";
+import "@fontsource/lato/900.css";
 import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
