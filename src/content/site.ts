@@ -30,7 +30,6 @@ export const site: Page[] = [
     p("The Department of Physics was established in 1951. It teaches undergraduate, postgraduate and doctoral students, and offers physics courses to students across the institute."),
     p("Its faculty work in both theory and experiment, from cosmology and string theory to semiconductors, lasers and living matter."),
     split("Students and faculty", "Our Vision and Mission", ["To be added: the department's approved vision and mission."]),
-    w("head"),
     split("Classroom or laboratory", "Academic Programmes", ["Students can join after school through JEE (Advanced), after a first degree through IIT JAM or GATE, or as doctoral researchers."], [["Undergraduate", "/academics/undergraduate"], ["Graduate", "/academics/graduate"]]),
     split("Research laboratory", "Research and Facilities", ["The department runs teaching laboratories for its courses, and research laboratories in condensed matter, magnetism, semiconductors, nuclear physics and Raman spectroscopy."], [["Research labs", "/research/labs"], ["Faculty by research area", "/research/areas"]]),
     split("Archival photograph", "Our History", ["The department has taught physics at Kharagpur since the institute's first years."], [["History of the department", "/about/history"]]),
