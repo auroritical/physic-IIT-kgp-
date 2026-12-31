@@ -3,4 +3,5 @@
 export type Photo = { src: string; alt: string; position?: string };
 export const photos: Record<string, Photo> = {
   "Department building": { src: "/images/department-building.jpg", alt: "The Department of Physics building, with its name in Hindi and English above the entrance", position: "41% 30%" },
+  "Department from the garden": { src: "/images/department-front.jpg", alt: "The Department of Physics building seen from its garden, with palm trees and shrubs in front", position: "54% 50%" },
 };

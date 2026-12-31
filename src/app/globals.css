@@ -72,6 +72,7 @@ button[aria-expanded=true]>.icon-down{transform:rotate(180deg)}
 .contact address{font-style:normal;display:grid}.contact dl{margin:1rem 0 1.4rem}.contact dt{font-weight:700}.contact dd{margin:0 0 .5rem}
 
 .photo{display:block;width:100%;padding:0;object-fit:cover}
+.hero .photo{padding:0}
 .crumbs{padding-block:.35rem .9rem;font-size:.98rem}.crumbs ol{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap}.crumbs li+li:before{content:"/";margin:0 .55rem;color:var(--grey)}.crumbs a{color:var(--ink)}
 .strip{background:var(--orange);padding-block:1.75rem}.strip h1{font-size:clamp(2rem,3.8vw,3.100rem)}
 .banner{width:100%;aspect-ratio:auto;height:clamp(9rem,17vw,14rem);border-radius:0}.banner.tall{height:clamp(13rem,29vw,25rem)}
@@ -169,7 +170,7 @@ th{text-align:left;background:var(--dark);color:#fff;font-weight:700;padding:.7r
 @media(max-width:760px){
 .wrap{width:calc(100% - 2.250rem)}.split,.visit,.news-cards,.news-cards.three,.two,.labs li,.profile,.message,.voice,.voice.flip,.news-hero .wrap,.footer-top,.issues{grid-template-columns:1fr}
 .split>.placeholder,.split.flip>.placeholder,.home-splits .split:nth-child(even)>.placeholder,.voice.flip>.portrait{order:-1}.message .placeholder,.voice .portrait,.profile .portrait{max-width:14rem}
-.hero-text .wrap{padding-inline:0}.hero-arrow{display:none}.hero .placeholder{padding-bottom:14rem}.news-hero .wrap{gap:1.5rem}.news-hero div>div:first-child{padding-bottom:0}
+.hero-text .wrap{padding-inline:0}.hero-arrow{display:none}.hero .placeholder{height:16rem;padding:1rem}.hero .photo{padding:0}.hero-text{position:static;background:var(--dark);padding:1.5rem 0 3.500rem}.news-hero .wrap{gap:1.5rem}.news-hero div>div:first-child{padding-bottom:0}
 .wide-only{display:none}.narrow-only{display:block}.facts div{grid-template-columns:1fr;gap:0}.carousel ul{grid-auto-columns:85%}.photo-row{grid-template-columns:1fr 1fr}.photo-row>:nth-child(3){display:none}
 .lockup{gap:.6rem}.lockup img{height:3rem}.lockup-text{padding-left:.6rem;white-space:normal}.lockup-text strong{font-size:1.02rem}.lockup-text span{font-size:.7rem}.site-header>.wrap{gap:.75rem}.brand{flex:1 1 0}.menu-button{padding:.5rem .8rem}.lead-row{grid-template-columns:1fr}.inner{padding-block:2rem 3.500rem}.issues .cover{max-width:14rem}
 }

@@ -7,7 +7,7 @@ import { news } from "@/content/records";
 export default function Home() {
   return <>
     <Hero slides={[
-      { title: "Study Physics at IIT Kharagpur", text: "From a four-year B.S. to a Ph.D.", link: "See the programmes", href: "/academics", image: "Students on campus" },
+      { title: "Study Physics at IIT Kharagpur", text: "From a four-year B.S. to a Ph.D.", link: "See the programmes", href: "/academics", image: "Department from the garden" },
       { title: "Research in the Department", text: "Theory, computation and experiment in eleven areas of physics.", link: "Explore our research", href: "/research", image: "Research laboratory" },
       { title: "News and Events", text: "Talks, results and announcements from the department.", link: "See what is on", href: "/news-events", image: "Department event" },
     ]} />
