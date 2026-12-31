@@ -44,7 +44,7 @@ with sync_playwright() as p:
     g.get_by_role("button", name="Next news").click(); assert "2 of 3" in g.locator(".stepper").inner_text()
     g.get_by_role("link", name="About", exact=True).first.click(); g.wait_for_url("**/about/")   # section names open main pages
     link = g.locator(".side ul a").first; link.hover(); assert link.evaluate("e=>getComputedStyle(e).color") == "rgb(255, 255, 255)"
-    go("/people/faculty/"); total = n(".cards li"); assert n(".cards img") == 0 and total == 48
+    go("/people/faculty/"); total = n(".cards li"); assert n(".cards img") == 46 and total == 48; go("/people/staff/"); assert n(".cards img") == 13; go("/people/faculty/")
     count = 0
     for t in ("Professor", "Associate Professor", "Assistant Professor", "Other Appointments"):
         g.get_by_role("button", name=t, exact=True).click(); count += n(".cards li")
@@ -58,12 +58,14 @@ with sync_playwright() as p:
     go("/news-events/events/"); assert n("iframe") == 1
     go("/academics/undergraduate/"); assert n("#awards details") >= 3
     assert g.goto(B + "/academics/awards/").status == 404
-    faint = []
+    faint, unloaded = [], []
     for u in sorted(seen):
         go(u)
+        if g.evaluate("[...document.images].some(i=>!i.naturalWidth)"): unloaded.append(u)
         if g.evaluate("[...document.querySelectorAll('hr,main li,main td,main th,main section,main article,main details,header,footer *')].some(e=>{const s=getComputedStyle(e);return ['Top','Bottom'].some(k=>parseFloat(s['border'+k+'Width'])>0&&s['border'+k+'Style']!='none')&&!e.closest('.lockup')&&!e.matches('button,a')})"): faint.append(u)
     assert not faint, faint
-    for name, u in {"home": "/", "about": "/about/", "academics": "/academics/", "ug": "/academics/undergraduate/", "pg": "/academics/graduate/", "people": "/people/", "faculty": "/people/faculty/", "research": "/research/", "life": "/student-life/", "physoc": "/student-life/physoc/", "voices": "/student-life/voices/", "newshome": "/news-events/", "news": "/news-events/news/", "article": "/news-events/news/sample-1/", "events": "/news-events/events/", "openings": "/about/openings/", "students": "/academics/undergraduate/students/", "profile": "/people/faculty/vishwanath-shukla/", "lab": "/research/labs/nuclear-physics/", "courses": "/academics/undergraduate/courses/"}.items():
+    assert not unloaded, unloaded
+    for name, u in {"home": "/", "about": "/about/", "academics": "/academics/", "ug": "/academics/undergraduate/", "pg": "/academics/graduate/", "people": "/people/", "faculty": "/people/faculty/", "research": "/research/", "life": "/student-life/", "physoc": "/student-life/physoc/", "voices": "/student-life/voices/", "team": "/student-life/physoc/team/", "pevents": "/student-life/physoc/events/", "ansatz": "/about/ansatz/", "history": "/about/history/", "staff": "/people/staff/", "activities": "/student-life/activities/", "newshome": "/news-events/", "news": "/news-events/news/", "article": "/news-events/news/sample-1/", "events": "/news-events/events/", "openings": "/about/openings/", "students": "/academics/undergraduate/students/", "profile": "/people/faculty/vishwanath-shukla/", "lab": "/research/labs/nuclear-physics/", "courses": "/academics/undergraduate/courses/"}.items():
         go(u); g.screenshot(path=f"{OUT}/{name}.png", full_page=True)
     g.set_viewport_size({"width": 375, "height": 800})
     for name, u in {"m-home": "/", "m-people": "/people/", "m-news": "/news-events/"}.items():

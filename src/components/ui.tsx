@@ -3,7 +3,7 @@ import { calendarId, usingPhysocCalendar } from "@/lib/config";
 import { physocSocial } from "@/content/facts";
 import { bs, msc, mtech, type Curriculum } from "@/content/curriculum";
 import { contact, programmes, researchAreas } from "@/content/facts";
-import { faculty, labStaff, officeStaff, pgProgrammes, pgStudents, postdocs, scholars, ugBatches, ugStudents } from "@/content/people";
+import { faculty, officeStaff, type Person, pgProgrammes, pgStudents, physocTeam, postdocs, scholars, studentVoices, technicalStaff, ugBatches, ugStudents } from "@/content/people";
 import { awards, labs, news, newsCategories, postdocOpenings, papers, pgLabs, ugLabs } from "@/content/records";
 import type { Block, Resolved, Widget } from "@/content/site";
 import DonationForm from "./DonationForm";
@@ -37,12 +37,11 @@ function CurriculumView({ data }: { data: Curriculum }) {
     <tbody>{t.courses.map((c) => <tr key={c.code}><td>{c.code}</td><td>{c.title}</td><td>{c.ltp}</td><td>{c.credits}</td></tr>)}{t.slots?.map((s) => <tr key={s}><td></td><td>{s}</td><td></td><td></td></tr>)}</tbody></table></div>)}</section>)}
     <p className="note">L-T-P gives weekly lecture, tutorial and practical hours. <a href={data.source}>Official curriculum: {data.title}</a></p></>;
 }
-const PersonCards = ({ rows }: { rows: { name: string; lines: string[] }[] }) => <ul className="cards">{rows.map((x) => <li key={x.name}><ImagePlaceholder label={x.name} className="portrait" /><h3>{x.name}</h3>{x.lines.map((l) => <p key={l}>{l}</p>)}<p className="meta"><Icon name="mail" />Email to be added</p></li>)}</ul>;
+const PersonCards = ({ rows, pending }: { rows: Person[]; pending?: boolean }) => <ul className="cards people">{rows.map((x) => <li key={x.name}><ImagePlaceholder label={x.name} className="portrait" /><h3>{x.name}</h3>{x.lines.map((l) => <p key={l}>{l}</p>)}{x.email ? <p className="meta"><Icon name="mail" /><a href={`mailto:${x.email}`}>{x.email}</a></p> : pending && <p className="meta"><Icon name="mail" />Email to be added</p>}</li>)}</ul>;
 const LabCourses = ({ rows }: { rows: { code: string; title: string }[] }) => <ul className="labs">{rows.map((x) => <li key={x.code}><ImagePlaceholder label={x.title} /><div><h2>{x.title}</h2><Facts rows={[["Associated course", x.code], ["Facilities", "To be added"], ["In charge", "Prof. XYZ"]]} /></div></li>)}</ul>;
 const Advisors = ({ groups }: { groups: string[] }) => <><Sample />{groups.map((g) => <section key={g} className="group"><h2>{g}</h2><ul className="cards small">{[1, 2].map((i) => <li key={i}><ImagePlaceholder label="Prof. XYZ" className="portrait" /><h3>Prof. XYZ</h3><p className="note">xyz@phy.iitkgp.ac.in</p></li>)}</ul></section>)}</>;
 
-const activities: [string, string][] = [["Interaction Sessions", "Students meet faculty, visiting researchers and each other in an informal setting."], ["Badminton Tournament", "The department's annual badminton competition."], ["Chess Tournament", "A chess competition for students of the department."], ["Freshers' Meet", "The department welcomes its new students."], ["Farewell", "Students say goodbye to the graduating batch."], ["Science Day", "The department marks National Science Day."]];
-const voices = ["Postgraduate Department Representative", "Undergraduate Department Representative", "PhySoc President", "PhySoc Vice President", "Second-year undergraduate student"];
+const activities: [string, string, string[]][] = [["Interaction Sessions", "Students meet faculty, visiting researchers and each other in an informal setting.", ["A Talk with Sir Michael Berry", "Physics talk"]], ["Badminton Tournament", "The department's annual badminton competition.", ["Badminton tournament", "PhySoc members"]], ["Chess Tournament", "A chess competition for students of the department.", ["Chess tournament"]], ["Freshers' Meet", "The department welcomes its new students.", ["Departmental Orientation"]], ["Farewell", "Students say goodbye to the graduating batch.", ["Farewell 2026 Batch"]], ["Science Day", "The department marks National Science Day.", ["Science Day"]]];
 
 function WidgetView({ w, current }: { w: Widget; current: Resolved }) {
   switch (w) {
@@ -51,8 +50,8 @@ function WidgetView({ w, current }: { w: Widget; current: Resolved }) {
     case "map": return <Map />;
     case "agenda": return <Agenda />;
     case "faculty": return <FacultyDirectory people={faculty} />;
-    case "postdocs": return <><Sample /><PersonCards rows={postdocs} /></>;
-    case "staff": return <><Sample /><h2>Faculty Assistants and Laboratory Assistants</h2><PersonCards rows={labStaff} /><h2>Office Staff</h2><PersonCards rows={officeStaff} /></>;
+    case "postdocs": return <><Sample /><PersonCards rows={postdocs} pending /></>;
+    case "staff": return <><h2>Technical and Laboratory Staff</h2><PersonCards rows={technicalStaff} /><h2>Office Staff</h2><PersonCards rows={officeStaff} /></>;
     case "scholars": return <><Sample /><ScholarDirectory people={scholars} /></>;
     case "ug-students": return <><Sample /><StudentDirectory people={ugStudents} groups={ugBatches} label="Batch" /></>;
     case "pg-students": return <><Sample /><StudentDirectory people={pgStudents} groups={pgProgrammes} label="Programme" /></>;
@@ -80,13 +79,16 @@ function WidgetView({ w, current }: { w: Widget; current: Resolved }) {
     case "physoc-home": return <><section className="split"><div><h2>About us</h2><p>We are the official student society of the Department of Physics, run by undergraduates who bring physics events to life.</p><p>We connect faculty and students, build a close community, and make physics resources, people and ideas open to anyone interested. That means seminars, research showcases, or an evening of games. We also mentor new students on internships and higher studies.</p><p>Above all, we want physics to be fun, and not only formulas and theorems.</p></div><ImagePlaceholder label="PhySoc members" /></section>
       <section className="group"><h2>Clicks</h2><Carousel label="photos">{["Departmental Badminton Competition", "Integration Bee", "A Talk with Sir Michael Berry", "Farewell 2026 Batch", "PhySoc AWM", "Departmental Orientation"].map((x) => <li key={x}><ImagePlaceholder label={x} /><p>{x}</p></li>)}</Carousel></section>
       <section className="split touch"><Map /><div><h2>Get In Touch</h2><p>Have an idea for an event, a good quote from a lecture, or a question for us?</p><p><strong>Email:</strong> to be added (phy.iitkgp.ac.in address)</p><p><strong>Follow us:</strong> {physocSocial.map((x, i) => <span key={x.href}>{i > 0 && ", "}<a href={x.href}>{x.label}</a></span>)}</p></div></section></>;
-    case "activities": return <>{activities.map(([name, text]) => <section key={name} className="group activity"><h2>{name}</h2><div className="photo-row">{[1, 2, 3].map((i) => <ImagePlaceholder key={i} label={name} />)}</div><p>{text}</p><Tba text="Date and highlights" /></section>)}</>;
-    case "voices": return <><Sample />{voices.map((v, i) => <article key={v} className={`split voice${i % 2 ? " flip" : ""}`}><ImagePlaceholder label={v} className="portrait" /><div><h2>Student XYZ {i + 1}</h2><blockquote>The student&rsquo;s message will appear here.</blockquote></div></article>)}</>;
+    case "activities": return <>{activities.map(([name, text, pictures]) => <section key={name} className="group activity"><h2>{name}</h2><div className="photo-row">{pictures.map((x) => <ImagePlaceholder key={x} label={x} />)}</div><p>{text}</p><Tba text="Date and highlights" /></section>)}</>;
+    case "voices": return <>{studentVoices.map((v, i) => <article key={v.name} className={`split voice${i % 2 ? " flip" : ""}`}><ImagePlaceholder label={v.name} className="portrait" /><div><h2>{v.name}</h2><p className="note">{v.year}</p>{v.message ? <blockquote>{v.message}</blockquote> : v.about ? <p>{v.about}</p> : <Tba text="message" />}</div></article>)}</>;
+    case "team": return <><ul className="cards team">{physocTeam.map(([name, role]) => <li key={name}><ImagePlaceholder label={name} className="portrait" /><h2>{name}</h2><p>{role}</p></li>)}</ul><LinkList items={[{ label: "See the full team on the PhySoc website", href: "https://physociitkgp.org/about/" }]} /></>;
     case "news": return <><Sample /><NewsList items={news} categories={newsCategories} /></>;
     case "donate": return <DonationForm email={contact.email} />;
-    case "ansatz": return <><p>Ansatz publishes articles by students on ideas and research across physics. Its name is the physicist&rsquo;s term for an educated guess that is later tested against results.</p>
-      <ul className="issues">{[["Issue 3", "165lQ6BgK_GbW9JdK6EbTczQdoUlVVQBc"], ["Issue 2", "11QSALAAm2AJoiC-g2Px9-vzOaZ29YJ0B"], ["Issue 1", "14HEI0ySvv9NuAkvVY7WifKgZMUYRn4NT"]].map(([n, id]) => <li key={n}><ImagePlaceholder label={`Ansatz ${n} cover`} className="cover" /><h2>{n}</h2><p className="note">Year and highlights to be added</p><p><a href={`https://drive.google.com/file/d/${id}/view`}>Read {n.toLowerCase()}</a></p></li>)}</ul>
-      <h2>Archive</h2><LinkList items={[{ label: "All issues and special editions", href: "https://drive.google.com/drive/folders/1T064xlyHYXjm-NwYRUvSNzCLkWnFK38s" }]} /><h2>Write for Ansatz</h2><p>Students can submit an article. The editors review it and work on it with the writer.</p><LinkList items={[{ label: "Submit an article", href: "https://forms.gle/bQDxssPttnXgGjAn8" }]} /></>;
+    case "ansatz": return <><h2>What is Ansatz?</h2><p>Ansatz is the online magazine of PhySoc, written and edited by students of the department. In physics and mathematics, an ansatz is an educated guess that is later tested against its results.</p>
+      <h2>Latest issues</h2><p>Select a page to read the whole issue.</p>
+      <ul className="issues">{[["Issue 1", "14HEI0ySvv9NuAkvVY7WifKgZMUYRn4NT", "When Heat and Charge Part Ways in Graphene"], ["Issue 2", "11QSALAAm2AJoiC-g2Px9-vzOaZ29YJ0B", "It's Not Floating, It's Stuck: The Quantum Locking of Superconductors"], ["Issue 3", "165lQ6BgK_GbW9JdK6EbTczQdoUlVVQBc", "The Largest Ever Scientific Quest"]].map(([n, id, title]) => <li key={n}><a href={`https://drive.google.com/file/d/${id}/view`}><ImagePlaceholder label={`Ansatz ${n} cover`} className="cover" /><h3>{n}</h3><p>{title}</p></a></li>)}</ul>
+      <div className="row-action"><p>Looking for earlier volumes and special editions? They are all in the archive.</p><a className="button outline" href="https://drive.google.com/drive/folders/1T064xlyHYXjm-NwYRUvSNzCLkWnFK38s">All issues <Icon name="out" /></a></div>
+      <h2>Write for Ansatz</h2><div className="row-action"><p>Any student in the IIT Kharagpur physics community can send an article: popular science, an academic piece, a story or a strange paradox. The editors review it and work on it with the writer.</p><a className="button" href="https://forms.gle/bQDxssPttnXgGjAn8">Submit an article <Icon name="out" /></a></div></>;
   }
 }
 

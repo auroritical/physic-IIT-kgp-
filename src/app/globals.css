@@ -73,6 +73,7 @@ button[aria-expanded=true]>.icon-down{transform:rotate(180deg)}
 
 .photo{display:block;width:100%;padding:0;object-fit:cover}
 .hero .photo{padding:0}
+.banner.photo{height:clamp(12rem,27vw,24rem)}.banner.tall-photo{height:clamp(14rem,40vw,38rem)}
 .crumbs{padding-block:.35rem .9rem;font-size:.98rem}.crumbs ol{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap}.crumbs li+li:before{content:"/";margin:0 .55rem;color:var(--grey)}.crumbs a{color:var(--ink)}
 .strip{background:var(--orange);padding-block:1.75rem}.strip h1{font-size:clamp(2rem,3.8vw,3.100rem)}
 .banner{width:100%;aspect-ratio:auto;height:clamp(9rem,17vw,14rem);border-radius:0}.banner.tall{height:clamp(13rem,29vw,25rem)}
@@ -102,7 +103,7 @@ button[aria-expanded=true]>.icon-down{transform:rotate(180deg)}
 .split>div:not(.placeholder)>*+*{margin-top:1rem}.split .arrow-links{margin-left:-1rem}
 .home-splits .split:nth-child(even)>.placeholder,.split.flip>.placeholder{order:2}
 .message{background:var(--blue);border-radius:var(--r);padding:clamp(1.500rem,3vw,2.500rem);grid-template-columns:1.6fr 1fr}.message .placeholder{aspect-ratio:1}
-.voice{grid-template-columns:15rem 1fr}.voice .portrait{aspect-ratio:1}.voice.flip{grid-template-columns:1fr 15rem}.voice.flip>.portrait{order:2}
+.voice{grid-template-columns:15rem 1fr}.voice .portrait{aspect-ratio:1}.cards.faculty .portrait,.cards.people .portrait,.profile .portrait{aspect-ratio:4/5}.cards .portrait,.profile .portrait{width:100%}.cards.team{grid-template-columns:repeat(auto-fill,minmax(12rem,1fr))}.message .photo{aspect-ratio:4/5!important}.voice.flip{grid-template-columns:1fr 15rem}.voice.flip>.portrait{order:2}
 .voice h2{font-size:1.75rem}blockquote{margin:0;font:400 1.2rem/1.65 var(--serif)}
 .tba{color:var(--grey);font-style:italic}.sample{background:#e9ecf5;border-radius:var(--r);padding:.65rem 1rem;font-size:.98rem}
 .group>*+*{margin-top:1.1rem}.content>.group{margin-top:3rem}.content>.lead+.group{margin-top:2rem}.group>h2{font-size:clamp(1.700rem,2.4vw,2.150rem)}
@@ -138,11 +139,11 @@ th{text-align:left;background:var(--dark);color:#fff;font-weight:700;padding:.7r
 .article-photo{max-width:34rem;aspect-ratio:16/9}
 .labs{display:grid;gap:2.250rem}.labs li{display:grid;grid-template-columns:14rem 1fr;gap:1.75rem;align-items:center}.labs h2{font:600 1.35rem/1.35 var(--serif);margin-bottom:.75rem}
 .papers{display:grid;gap:1.4rem}.papers h3{font-size:1.125rem}
-.photo-row{display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem}.photo-row .placeholder{font-size:.85rem;padding:.4rem}
+.photo-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(16rem,1fr));gap:.75rem}.photo-row .placeholder{font-size:.85rem}
 .panel,.notice{background:var(--tint);border-radius:var(--r);padding:1.75rem}.panel>*+*,.notice>*+*{margin-top:1rem}
 .file-tab{display:inline-flex;align-items:center;gap:.6rem;background:#fff;border-radius:6px;padding:.6rem 1rem;color:var(--ink);font-weight:700;text-decoration:none}.file-tab.empty{color:var(--grey);font-weight:400}a.file-tab:hover{background:var(--main);color:#fff}
 .accordion{display:grid;gap:.6rem}.accordion details{background:var(--tint);border-radius:var(--r);padding:0 1.25rem}.accordion summary{font:600 1.125rem/1.4 var(--serif);padding:.9rem 0;cursor:pointer}.accordion summary:hover{color:var(--main)}.accordion details>:not(summary){padding-bottom:1.1rem}
-.issues{display:grid;grid-template-columns:repeat(3,1fr);gap:2rem}.cover{aspect-ratio:3/4}.issues h2{font:600 1.35rem/1.3 var(--serif);margin-top:1rem}
+.issues{display:grid;grid-template-columns:repeat(3,1fr);gap:2rem}.cover{aspect-ratio:210/297;width:100%;border-radius:4px;box-shadow:0 2px 12px rgb(20 20 20/.18)}.issues a{color:inherit;text-decoration:none}.issues h3{margin-top:.9rem}.issues a:hover h3{color:var(--main);text-decoration:underline}.row-action{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem 2rem}.row-action p{flex:1 1 20rem}.issues h2{font:600 1.35rem/1.3 var(--serif);margin-top:1rem}
 .profile{display:grid;grid-template-columns:14rem 1fr;gap:2.250rem;align-items:center}.content>.profile{margin-top:2rem}
 
 .physoc-theme .content{background:#eef0f8;border-radius:var(--r);padding:clamp(1.25rem,3vw,2.500rem)}
