@@ -7,7 +7,6 @@ export const photos: Record<string, Photo> = {
   "Faculty of the department": { src: "/images/faculty-group.jpg", alt: "Faculty members of the Department of Physics on the steps of the department", position: "42% 50%" },
   "Department entrance and garden": { src: "/images/department-entrance.jpg", alt: "The entrance of the Department of Physics, with the department's name above it" },
   "Optical measurement": { src: "/images/optics-reading.jpg", alt: "A researcher taking a reading from an optical instrument in the laboratory" },
-  "Microscope work": { src: "/images/microscope.jpg", alt: "A student working at a microscope in the laboratory" },
   "Archival photograph": { src: "/images/archive-bicycles.jpg", alt: "Black and white photograph of three young men with bicycles by a gate, with a building under construction behind them", position: "50% 35%" },
   "History header": { src: "/images/department-front.jpg", alt: "The Department of Physics building seen from its garden", position: "50% 45%" },
   "Ansatz magazine": { src: "/images/physoc/ansatz-team.jpg", alt: "The Ansatz editors in front of the department", position: "50% 22%" },
