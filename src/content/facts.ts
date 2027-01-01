@@ -24,6 +24,7 @@ export { facultyAreas as researchAreas } from "./faculty";
 // Source: https://physociitkgp.org/
 export const physocSocial = [
   { label: "Instagram", href: "https://www.instagram.com/PhySoc_IItKGP/" },
+  { label: "Facebook", href: "https://www.facebook.com/phyiitkgp/" },
   { label: "LinkedIn", href: "https://www.linkedin.com/company/phy-soc-iit-kharagpur/" },
   { label: "YouTube", href: "https://www.youtube.com/@PhySoc-IITKGP" },
 ];
